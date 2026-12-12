@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="C9 Broadcast Studio Server" type="NodeJSConfigurationType" path-to-js-file="src/server.mjs" working-dir="$PROJECT_DIR$">
+    <envs>
+      <env name="PORT" value="3909" />
+    </envs>
+    <method v="2" />
+  </configuration>
+</component>

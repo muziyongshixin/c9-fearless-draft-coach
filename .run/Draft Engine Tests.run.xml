@@ -1,0 +1,6 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Draft Engine Tests (node:test)" type="NodeJSConfigurationType" path-to-js-file="test/draft_engine.test.mjs" working-dir="$PROJECT_DIR$">
+    <option name="nodeParameters" value="--test" />
+    <method v="2" />
+  </configuration>
+</component>

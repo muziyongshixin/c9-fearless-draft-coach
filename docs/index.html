@@ -1,0 +1,5010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C9 Fearless Draft AI Coach — Bo5 Scouting & Synergy Studio</title>
+  <style>
+    :root {
+      --bg-0: #050912;
+      --bg-1: #0A1120;
+      --bg-2: #0F1A2E;
+      --bg-3: #15233D;
+      --border: rgba(0, 174, 239, 0.18);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --c9: #00AEEF;
+      --c9-bright: #38D4FF;
+      --c9-glow: rgba(0, 174, 239, 0.35);
+      --red: #FF3B5C;
+      --red-bright: #FF6B85;
+      --red-glow: rgba(255, 59, 92, 0.32);
+      --gold: #F5A623;
+      --gold-dim: rgba(245, 166, 35, 0.18);
+      --emerald: #10D98E;
+      --purple: #A78BFA;
+      --text-0: #F8FAFC;
+      --text-1: #CBD5E1;
+      --text-2: #8A9BB8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(ellipse 900px 420px at 18% 0%, rgba(0, 174, 239, 0.13), transparent 65%),
+        radial-gradient(ellipse 800px 380px at 84% 0%, rgba(255, 59, 92, 0.10), transparent 65%),
+        linear-gradient(180deg, #060B16 0%, #050912 100%);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* ================= TOP BROADCAST HEADER ================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(16, 27, 48, 0.94), rgba(10, 17, 32, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(56, 212, 255, 0.14);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .c9-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(0, 174, 239, 0.24), rgba(0, 174, 239, 0.06));
+      border: 1px solid rgba(0, 174, 239, 0.5);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(0, 174, 239, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .brand-text h1 span.accent { color: var(--c9-bright); }
+
+    .brand-sub {
+      font-size: 9px;
+      color: var(--text-2);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--c9-bright);
+      font-weight: 700;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c9-bright);
+      box-shadow: 0 0 8px var(--c9-bright);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    /* Bo5 Series Tracker */
+    .series-tracker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(5, 9, 18, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding-right: 7px;
+      border-right: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    .score-pill .b { color: var(--c9-bright); }
+    .score-pill .r { color: var(--red-bright); }
+    .score-pill .sep { color: var(--text-2); }
+
+    .game-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .game-tab {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 26, 46, 0.65);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .game-tab:hover { border-color: var(--c9); color: var(--text-0); }
+
+    .game-tab.active {
+      background: linear-gradient(180deg, rgba(0, 174, 239, 0.28), rgba(0, 174, 239, 0.12));
+      border-color: var(--c9);
+      color: var(--text-0);
+      box-shadow: 0 0 12px rgba(0, 174, 239, 0.25);
+    }
+
+    .game-tab .win-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .game-tab .win-dot.blue { background: var(--c9); box-shadow: 0 0 6px var(--c9); }
+    .game-tab .win-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(21, 35, 61, 0.85);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--c9);
+      background: rgba(0, 174, 239, 0.16);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00AEEF, #0082C8);
+      border-color: rgba(56, 212, 255, 0.7);
+      color: #03111E;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(0, 174, 239, 0.34);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #25C7FF, #0098DF);
+      color: #020A12;
+    }
+
+    .btn-gold {
+      background: rgba(245, 166, 35, 0.14);
+      border-color: rgba(245, 166, 35, 0.45);
+      color: #FFD27D;
+    }
+
+    .btn-gold:hover {
+      background: rgba(245, 166, 35, 0.25);
+      border-color: var(--gold);
+    }
+
+    .btn-sm { padding: 3px 8px; font-size: 10.5px; }
+
+    /* ================= FEARLESS LOCKOUT RIBBON ================= */
+    .fearless-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(245, 166, 35, 0.10) 0%, rgba(15, 26, 46, 0.88) 28%, rgba(15, 26, 46, 0.9) 100%);
+      border: 1px solid rgba(245, 166, 35, 0.28);
+      border-radius: 8px;
+      padding: 5px 10px;
+      min-height: 34px;
+    }
+
+    .fearless-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .fearless-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 166, 35, 0.18);
+      border: 1px solid rgba(245, 166, 35, 0.55);
+      color: #FFD27D;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .locked-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .locked-chips::-webkit-scrollbar { display: none; }
+
+    .locked-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(8, 13, 25, 0.85);
+      border: 1px solid rgba(245, 166, 35, 0.26);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      color: var(--text-1);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .locked-chip .g-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .pinch-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .role-depth-pill {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(8, 13, 25, 0.8);
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .role-depth-pill.CRITICAL {
+      border-color: rgba(255, 59, 92, 0.72);
+      background: rgba(255, 59, 92, 0.18);
+      color: #FF9DB0;
+    }
+    .role-depth-pill.HIGH {
+      border-color: rgba(245, 166, 35, 0.65);
+      background: rgba(245, 166, 35, 0.16);
+      color: #FFD27D;
+    }
+    .role-depth-pill.WATCH {
+      border-color: rgba(0, 174, 239, 0.35);
+      color: var(--c9-bright);
+    }
+    .role-depth-pill:hover { filter: brightness(1.18); }
+
+    /* ================= MAIN 3-COLUMN BROADCAST ARENA ================= */
+    .arena {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr) 240px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .side-panel {
+      background: linear-gradient(180deg, rgba(15, 26, 46, 0.92), rgba(9, 15, 29, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .side-panel.blue {
+      border-top: 2px solid var(--c9);
+      box-shadow: inset 0 18px 28px -22px rgba(0, 174, 239, 0.45);
+    }
+
+    .side-panel.red {
+      border-top: 2px solid var(--red);
+      box-shadow: inset 0 18px 28px -22px rgba(255, 59, 92, 0.45);
+    }
+
+    .side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .side-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .side-panel.blue .side-title { color: var(--c9-bright); }
+    .side-panel.red .side-title { color: var(--red-bright); }
+
+    .comp-tags {
+      display: flex;
+      gap: 3px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .mini-tag {
+      font-size: 8.6px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-1);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* 5 Ban Strip */
+    .bans-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .ban-slot {
+      height: 36px;
+      border-radius: 6px;
+      background: rgba(6, 10, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .ban-slot.filled {
+      border-color: rgba(255, 59, 92, 0.38);
+      background: linear-gradient(135deg, rgba(255, 59, 92, 0.14), rgba(10, 14, 26, 0.92));
+    }
+
+    .ban-slot.filled::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top right, transparent 47%, rgba(255, 59, 92, 0.42) 49%, rgba(255, 59, 92, 0.42) 51%, transparent 53%);
+      pointer-events: none;
+    }
+
+    .ban-slot.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.45);
+      animation: borderPulse 1.3s infinite;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { filter: brightness(1.0); }
+      50% { filter: brightness(1.35); }
+    }
+
+    .ban-mono {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1;
+    }
+
+    .ban-name {
+      font-size: 8px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+
+    .ban-empty {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: rgba(138, 155, 184, 0.45);
+    }
+
+    /* 5 Pick Role Slots */
+    .picks-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .pick-slot {
+      flex: 1;
+      min-height: 55px;
+      border-radius: 8px;
+      background: rgba(6, 11, 22, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .side-panel.blue .pick-slot.filled {
+      border-color: rgba(0, 174, 239, 0.36);
+      background: linear-gradient(90deg, rgba(0, 174, 239, 0.14), rgba(9, 16, 31, 0.92));
+    }
+
+    .side-panel.red .pick-slot.filled {
+      border-color: rgba(255, 59, 92, 0.36);
+      background: linear-gradient(270deg, rgba(255, 59, 92, 0.14), rgba(9, 16, 31, 0.92));
+    }
+
+    .side-panel.blue .pick-slot.active-turn {
+      border-color: var(--c9-bright);
+      box-shadow: 0 0 14px var(--c9-glow);
+    }
+
+    .side-panel.red .pick-slot.active-turn {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 14px var(--red-glow);
+    }
+
+    .champ-crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .champ-crest.empty {
+      background: rgba(21, 35, 61, 0.55);
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.25);
+      color: rgba(148, 163, 184, 0.5);
+      font-size: 9.5px;
+    }
+
+    .pick-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pick-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .pick-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-0);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pick-placeholder {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .role-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-1);
+      flex-shrink: 0;
+    }
+
+    .pick-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      color: var(--text-2);
+    }
+
+    .dmg-mini {
+      display: flex;
+      height: 4px;
+      width: 58px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .dmg-ad { background: #FF8C42; }
+    .dmg-ap { background: #38BDF8; }
+    .dmg-true { background: #F8FAFC; }
+
+    /* ================= CENTER TELEMETRY COMMAND ================= */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(15, 26, 46, 0.92), rgba(9, 15, 29, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Win Probability Gauge */
+    .winprob-card {
+      border-color: var(--border);
+      box-shadow: inset 0 1px 0 rgba(0, 174, 239, 0.18);
+    }
+
+    .wp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .wp-side {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .wp-pct {
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .wp-side.blue .wp-pct { color: var(--c9-bright); text-shadow: 0 0 18px rgba(0, 174, 239, 0.45); }
+    .wp-side.red .wp-pct { color: var(--red-bright); text-shadow: 0 0 18px rgba(255, 59, 92, 0.4); }
+
+    .wp-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+    }
+
+    .turn-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: rgba(5, 9, 18, 0.85);
+    }
+
+    .turn-banner.blue { border-color: var(--c9); color: var(--c9-bright); }
+    .turn-banner.red { border-color: var(--red); color: var(--red-bright); }
+    .turn-banner.done { border-color: var(--emerald); color: var(--emerald); }
+
+    .wp-bar-wrap {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 59, 92, 0.88);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .wp-bar-blue {
+      height: 100%;
+      background: linear-gradient(90deg, #0077B6 0%, #00AEEF 65%, #5CE1FF 100%);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(0, 174, 239, 0.65);
+    }
+
+    .wp-midtick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.72);
+      transform: translateX(-50%);
+    }
+
+    .wp-factors {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .factor-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(6, 11, 22, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      color: var(--text-1);
+    }
+    .factor-chip.pos { border-color: rgba(0, 174, 239, 0.4); color: var(--c9-bright); }
+    .factor-chip.neg { border-color: rgba(255, 59, 92, 0.4); color: var(--red-bright); }
+
+    /* Middle Analytics Grid: Radar + Tempo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.97fr);
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      min-width: 0;
+    }
+
+    .section-title {
+      font-size: 9.8px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .radar-layout {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 7px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .radar-svg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .radar-row {
+      display: grid;
+      grid-template-columns: 44px 19px minmax(36px, 1fr) 19px;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.2px;
+    }
+
+    .radar-row .ax { color: var(--text-2); font-weight: 700; }
+    .radar-row .bv { font-family: var(--font-mono); color: var(--c9-bright); font-weight: 800; text-align: right; }
+    .radar-row .rv { font-family: var(--font-mono); color: var(--red-bright); font-weight: 800; }
+
+    .dual-bar {
+      display: flex;
+      height: 5px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .dual-bar .b { background: var(--c9); }
+    .dual-bar .r { background: var(--red); }
+
+    .dmg-summary {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 9.5px;
+    }
+
+    .dmg-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .dmg-bar-full {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Jungle / Objective Tempo + Combos */
+    .tempo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .tempo-item {
+      background: rgba(6, 11, 22, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 5px 7px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .tempo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9.6px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    .tempo-win { color: var(--text-2); font-family: var(--font-mono); font-size: 8.6px; }
+
+    .edge-pill {
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .edge-pill.BLUE { background: rgba(0, 174, 239, 0.2); color: var(--c9-bright); }
+    .edge-pill.RED { background: rgba(255, 59, 92, 0.2); color: var(--red-bright); }
+    .edge-pill.EVEN { background: rgba(148, 163, 184, 0.16); color: var(--text-1); }
+
+    .synergy-feed {
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .syn-item {
+      font-size: 9.2px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: rgba(6, 11, 22, 0.78);
+      border-left: 2px solid var(--c9);
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .syn-item.red { border-left-color: var(--red); }
+    .syn-item.gold { border-left-color: var(--gold); color: #FFE1A3; }
+
+    /* Top-3 AI Recommendations */
+    .rec-card-wrap {
+      border-color: rgba(0, 174, 239, 0.34);
+      background: linear-gradient(180deg, rgba(12, 24, 44, 0.96), rgba(8, 14, 27, 0.98));
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .rec-box {
+      background: rgba(6, 11, 22, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .rec-box.rank-1 {
+      border-color: rgba(0, 174, 239, 0.6);
+      box-shadow: 0 0 18px rgba(0, 174, 239, 0.16);
+      background: linear-gradient(180deg, rgba(0, 174, 239, 0.11), rgba(6, 11, 22, 0.94));
+    }
+
+    .rec-box.pinch-ban {
+      border-color: rgba(245, 166, 35, 0.65);
+      background: linear-gradient(180deg, rgba(245, 166, 35, 0.11), rgba(6, 11, 22, 0.94));
+    }
+
+    .rec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .rec-champ {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rec-rank {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 174, 239, 0.22);
+      color: var(--c9-bright);
+    }
+
+    .rec-box.pinch-ban .rec-rank {
+      background: rgba(245, 166, 35, 0.25);
+      color: #FFD27D;
+    }
+
+    .rec-name {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .rec-tag {
+      font-family: var(--font-mono);
+      font-size: 8.8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(0, 174, 239, 0.16);
+      color: var(--c9-bright);
+    }
+
+    .rec-tag.pinch {
+      background: rgba(245, 166, 35, 0.22);
+      color: #FFD27D;
+    }
+
+    .rec-tag.emerald {
+      background: rgba(16, 217, 142, 0.18);
+      color: #6EE7B7;
+    }
+
+    .rec-reason {
+      font-size: 9.8px;
+      line-height: 1.32;
+      color: var(--text-1);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 26px;
+    }
+
+    .rec-action-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rec-action-btn.ban-btn {
+      background: linear-gradient(135deg, rgba(255, 59, 92, 0.25), rgba(245, 166, 35, 0.22));
+      border-color: rgba(255, 107, 133, 0.65);
+      color: #FFD7DF;
+    }
+
+    .rec-action-btn.ban-btn:hover {
+      background: linear-gradient(135deg, #FF3B5C, #D97706);
+      color: #fff;
+    }
+
+    .rec-action-btn.pick-btn {
+      background: linear-gradient(135deg, rgba(0, 174, 239, 0.28), rgba(0, 130, 200, 0.28));
+      border-color: rgba(56, 212, 255, 0.68);
+      color: #D8F6FF;
+    }
+
+    .rec-action-btn.pick-btn:hover {
+      background: linear-gradient(135deg, #00AEEF, #0082C8);
+      color: #03111E;
+    }
+
+    /* ================= LOWER CHAMPION POOL GRID ================= */
+    .pool-panel {
+      background: linear-gradient(180deg, rgba(15, 26, 46, 0.90), rgba(8, 14, 27, 0.96));
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .pool-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .role-filters {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .role-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(6, 11, 22, 0.75);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .role-btn:hover { border-color: var(--c9); color: var(--text-0); }
+    .role-btn.active {
+      background: rgba(0, 174, 239, 0.22);
+      border-color: var(--c9);
+      color: var(--c9-bright);
+    }
+
+    .pool-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 420px;
+      justify-content: flex-end;
+    }
+
+    .search-input {
+      width: 220px;
+      background: rgba(5, 9, 18, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 4px 9px;
+      color: var(--text-0);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--c9); box-shadow: 0 0 0 2px rgba(0, 174, 239, 0.18); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--text-1);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text-2);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .lg-dot { width: 7px; height: 7px; border-radius: 2px; }
+
+    .champ-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .champ-tile {
+      position: relative;
+      background: rgba(7, 12, 24, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 7px;
+      padding: 6px 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      color: var(--text-0);
+      overflow: hidden;
+    }
+
+    .champ-tile:hover:not(.disabled) {
+      border-color: var(--c9);
+      background: rgba(0, 174, 239, 0.14);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 174, 239, 0.18);
+    }
+
+    .champ-tile.recommended:not(.disabled) {
+      border-color: rgba(56, 212, 255, 0.65);
+      box-shadow: inset 0 0 12px rgba(0, 174, 239, 0.18);
+    }
+
+    .champ-tile.disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+      filter: saturate(0.45);
+    }
+
+    .champ-tile.state-locked {
+      border-color: rgba(245, 166, 35, 0.42);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 166, 35, 0.08),
+        rgba(245, 166, 35, 0.08) 5px,
+        rgba(8, 12, 24, 0.9) 5px,
+        rgba(8, 12, 24, 0.9) 10px
+      );
+      opacity: 0.72;
+    }
+
+    .champ-tile.state-banned {
+      border-color: rgba(255, 59, 92, 0.4);
+      background: rgba(255, 59, 92, 0.09);
+    }
+
+    .champ-tile.state-picked-blue {
+      border-color: rgba(0, 174, 239, 0.55);
+      background: rgba(0, 174, 239, 0.13);
+    }
+
+    .champ-tile.state-picked-red {
+      border-color: rgba(255, 59, 92, 0.55);
+      background: rgba(255, 59, 92, 0.13);
+    }
+
+    .tile-crest {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .tile-info { min-width: 0; flex: 1; }
+
+    .tile-name {
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-sub {
+      font-family: var(--font-mono);
+      font-size: 8.8px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .tier-chip {
+      font-weight: 900;
+      color: var(--c9-bright);
+    }
+    .tier-chip.sp { color: #FFD27D; }
+
+    .status-stamp {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-family: var(--font-mono);
+      font-size: 7.8px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-stamp.locked { background: rgba(245, 166, 35, 0.9); color: #1A1000; }
+    .status-stamp.banned { background: rgba(255, 59, 92, 0.9); color: #fff; }
+    .status-stamp.picked-blue { background: rgba(0, 174, 239, 0.92); color: #02101B; }
+    .status-stamp.picked-red { background: rgba(255, 59, 92, 0.92); color: #fff; }
+    .status-stamp.ai-star { background: rgba(16, 217, 142, 0.9); color: #021A10; }
+
+    /* ================= MODAL (SCOUTING BRIEF) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 16, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(860px, 100%);
+      max-height: 86vh;
+      background: linear-gradient(180deg, #0E192E, #080E1B);
+      border: 1px solid var(--c9);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(0, 174, 239, 0.08);
+    }
+
+    .modal-hdr h2 {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--c9-bright);
+    }
+
+    .modal-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-1);
+    }
+
+    .modal-body pre {
+      background: rgba(5, 9, 18, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #DCEBFF;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brief-box {
+      background: rgba(5, 9, 18, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .brief-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--c9-bright);
+      margin-bottom: 6px;
+    }
+
+    .brief-box ul { padding-left: 16px; }
+    .brief-box li { margin-bottom: 4px; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(10, 20, 38, 0.96);
+      border: 1px solid var(--c9);
+      color: var(--text-0);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1120px) {
+      .arena { grid-template-columns: 1fr; }
+      .champ-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rec-grid { grid-template-columns: 1fr; }
+      .telemetry-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BROADCAST HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="c9-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+            <circle cx="12" cy="18" r="6.5" stroke="#00AEEF" stroke-width="2.8" />
+            <circle cx="24" cy="18" r="6.5" stroke="#38D4FF" stroke-width="2.8" />
+            <circle cx="18" cy="11.5" r="6.5" stroke="#00AEEF" stroke-width="2.8" />
+            <circle cx="18" cy="18" r="2.6" fill="#38D4FF" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1><span class="accent">C9</span> FEARLESS DRAFT AI COACH</h1>
+          <div class="brand-sub">
+            <span class="live-dot">2026 HARD FEARLESS BO5</span>
+            <span>·</span>
+            <span>CLOUD9 × JETBRAINS SCOUTING STUDIO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="series-tracker">
+        <div class="score-pill" id="seriesScorePill">
+          <span class="b">C9 1</span>
+          <span class="sep">-</span>
+          <span class="r">1 RIVAL</span>
+        </div>
+        <div class="game-tabs" id="gameTabs"></div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnPresetG3" title="Load Bo5 Game 3 Fearless Pinch Scenario (20 champions locked)">
+          ⚡ Sim Game 3 Fearless
+        </button>
+        <button class="btn btn-gold" id="btnPresetG4" title="Load Game 4 Match Point (30 champions locked)">
+          G4 (30)
+        </button>
+        <button class="btn" id="btnNextGame" title="Lock current game picks into Fearless Pool and advance">
+          Next Game →
+        </button>
+        <button class="btn" id="btnBrief" title="Open Pro Coach Scouting Brief Exporter">
+          📋 Brief
+        </button>
+        <button class="btn" id="btnReset" title="Reset to fresh Bo5 Game 1">
+          ↺ Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- FEARLESS LOCKOUT & ROLE PINCH MONITOR STRIP -->
+    <section class="fearless-strip">
+      <div class="fearless-left">
+        <div class="fearless-badge" id="fearlessCountBadge">🔒 FEARLESS LOCKED: 0 / 48</div>
+        <div class="locked-chips" id="lockedChips"></div>
+      </div>
+      <div class="pinch-pills" id="pinchPills"></div>
+    </section>
+
+    <!-- MAIN 3-COLUMN BROADCAST ARENA -->
+    <main class="arena">
+      <!-- BLUE SIDE (CLOUD9) -->
+      <aside class="side-panel blue">
+        <div class="side-header">
+          <div class="side-title">BLUE · C9</div>
+          <div class="comp-tags" id="blueCompTags"></div>
+        </div>
+        <div class="bans-row" id="blueBansRow"></div>
+        <div class="picks-col" id="bluePicksCol"></div>
+      </aside>
+
+      <!-- CENTER AI TELEMETRY & COACH COMMAND -->
+      <section class="center-col">
+        <!-- LIVE WIN PROBABILITY GAUGE -->
+        <div class="card winprob-card">
+          <div class="wp-header">
+            <div class="wp-side blue">
+              <span class="wp-pct" id="blueWinPct">51.2%</span>
+              <span class="wp-label">Cloud9 Win Prob</span>
+            </div>
+            <div class="turn-banner blue" id="turnBanner">TURN 1/20 · BLUE BAN 1</div>
+            <div class="wp-side red">
+              <span class="wp-label">Opponent</span>
+              <span class="wp-pct" id="redWinPct">48.8%</span>
+            </div>
+          </div>
+          <div class="wp-bar-wrap">
+            <div class="wp-bar-blue" id="winProbBar" style="width: 51.2%"></div>
+            <div class="wp-midtick"></div>
+          </div>
+          <div class="wp-factors" id="winProbFactors"></div>
+        </div>
+
+        <!-- MIDDLE TELEMETRY: 5-AXIS RADAR + JUNGLE/OBJECTIVE TEMPO -->
+        <div class="telemetry-grid">
+          <div class="card">
+            <div class="section-hdr">
+              <span class="section-title">5-Axis Composition Radar</span>
+              <span style="font-size: 9.5px; color: var(--text-2); font-family: var(--font-mono);">
+                <span style="color: var(--c9-bright);">■ C9</span> &nbsp;
+                <span style="color: var(--red-bright);">■ RIVAL</span>
+              </span>
+            </div>
+            <div class="radar-layout">
+              <div class="radar-svg-wrap" id="radarSvgWrap"></div>
+              <div class="radar-stats" id="radarStats"></div>
+            </div>
+            <div class="dmg-summary" id="damageSummary"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-hdr">
+              <span class="section-title">Jungle &amp; Objective Tempo</span>
+              <span class="tempo-win" id="jungleMatchupTag" style="white-space:nowrap;">JGL: — vs —</span>
+            </div>
+            <div class="tempo-list" id="tempoList"></div>
+            <div class="synergy-feed" id="synergyFeed"></div>
+          </div>
+        </div>
+
+        <!-- TOP-3 AI RECOMMENDATIONS -->
+        <div class="card rec-card-wrap">
+          <div class="section-hdr">
+            <span class="section-title" id="recHeaderTitle">🤖 AI Coach Top-3 Recommendations</span>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-sm" id="btnUndo">↶ Undo</button>
+              <button class="btn btn-sm btn-primary" id="btnAutoStep">▶ Auto-Draft #1</button>
+            </div>
+          </div>
+          <div class="rec-grid" id="recGrid"></div>
+        </div>
+      </section>
+
+      <!-- RED SIDE (OPPONENT) -->
+      <aside class="side-panel red">
+        <div class="side-header">
+          <div class="side-title">RED · RIVAL</div>
+          <div class="comp-tags" id="redCompTags"></div>
+        </div>
+        <div class="bans-row" id="redBansRow"></div>
+        <div class="picks-col" id="redPicksCol"></div>
+      </aside>
+    </main>
+
+    <!-- INTERACTIVE 48-CHAMPION POOL GRID -->
+    <section class="pool-panel">
+      <div class="pool-toolbar">
+        <div class="role-filters" id="roleFilters"></div>
+        <div class="legend">
+          <span><i class="lg-dot" style="background:#F5A623;"></i>Fearless Locked</span>
+          <span><i class="lg-dot" style="background:#FF3B5C;"></i>Banned</span>
+          <span><i class="lg-dot" style="background:#00AEEF;"></i>Picked</span>
+          <span><i class="lg-dot" style="background:#10D98E;"></i>AI Top-3</span>
+        </div>
+        <div class="pool-search-wrap">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkAvailOnly" />
+            Available Only
+          </label>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search champion, role, archetype..." />
+        </div>
+      </div>
+      <div class="champ-grid" id="champGrid"></div>
+    </section>
+  </div>
+
+  <!-- SCOUTING BRIEF MODAL -->
+  <div class="modal-backdrop" id="briefModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle">
+      <div class="modal-hdr">
+        <h2 id="briefModalTitle">📋 Pro Coach Scouting Brief Exporter</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-primary" id="btnCopyBrief">Copy Active</button>
+          <button class="btn btn-sm" id="btnDownloadMd">Download .md</button>
+          <button class="btn btn-sm" id="btnDownloadJson">Download .json</button>
+          <button class="btn btn-sm" id="btnCloseBrief">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-tabs">
+        <button class="role-btn active" data-brief-tab="visual">Coach Brief View</button>
+        <button class="role-btn" data-brief-tab="markdown">Markdown</button>
+        <button class="role-btn" data-brief-tab="json">JSON Telemetry</button>
+      </div>
+      <div class="modal-body" id="briefModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.__C9_DRAFT_ENGINE__ = (function () {
+      /**
+ * C9 Fearless Draft AI Coach — Zero-Dependency Pure ESM Analytics Engine
+ *
+ * Implements:
+ *  - 48-champion 2026 competitive League of Legends meta pool across TOP/JGL/MID/BOT/SUP
+ *  - Official 2026 Riot Hard Fearless Draft Bo5 cross-game lockout tracker (Games 1–5)
+ *  - Dynamic Role Depth & Pinch-Ban Vulnerability Analyzer
+ *  - Multi-factor Win Probability Engine (Synergy, Counters, Damage Profile, Comp Shape, Objective Tempo, Fearless Attrition)
+ *  - 5-Axis Composition Radar + Jungle/Objective Tempo Plan (Voidgrubs / Atakhan / Baron)
+ *  - Deterministic Top-3 AI Pick & Ban Recommender with Coach Explanations
+ *  - Pro Coach Scouting Brief Exporter (Markdown & JSON)
+ */
+
+const ROLES = ['TOP', 'JGL', 'MID', 'BOT', 'SUP'];
+
+const ROLE_LABELS = {
+  TOP: 'Top Lane',
+  JGL: 'Jungle',
+  MID: 'Mid Lane',
+  BOT: 'Bot (ADC)',
+  SUP: 'Support'
+};
+
+/**
+ * Standard 20-step competitive pro LoL draft order.
+ * Phase 1 Bans (6) -> Phase 1 Picks (6) -> Phase 2 Bans (4) -> Phase 2 Picks (4)
+ */
+const DRAFT_SEQUENCE = [
+  { stepIndex: 0, phase: 'BAN_1', side: 'blue', action: 'ban', slot: 1, label: 'Blue Ban 1' },
+  { stepIndex: 1, phase: 'BAN_1', side: 'red', action: 'ban', slot: 1, label: 'Red Ban 1' },
+  { stepIndex: 2, phase: 'BAN_1', side: 'blue', action: 'ban', slot: 2, label: 'Blue Ban 2' },
+  { stepIndex: 3, phase: 'BAN_1', side: 'red', action: 'ban', slot: 2, label: 'Red Ban 2' },
+  { stepIndex: 4, phase: 'BAN_1', side: 'blue', action: 'ban', slot: 3, label: 'Blue Ban 3' },
+  { stepIndex: 5, phase: 'BAN_1', side: 'red', action: 'ban', slot: 3, label: 'Red Ban 3' },
+
+  { stepIndex: 6, phase: 'PICK_1', side: 'blue', action: 'pick', slot: 1, label: 'Blue Pick 1 (B1)' },
+  { stepIndex: 7, phase: 'PICK_1', side: 'red', action: 'pick', slot: 1, label: 'Red Pick 1 (R1)' },
+  { stepIndex: 8, phase: 'PICK_1', side: 'red', action: 'pick', slot: 2, label: 'Red Pick 2 (R2)' },
+  { stepIndex: 9, phase: 'PICK_1', side: 'blue', action: 'pick', slot: 2, label: 'Blue Pick 2 (B2)' },
+  { stepIndex: 10, phase: 'PICK_1', side: 'blue', action: 'pick', slot: 3, label: 'Blue Pick 3 (B3)' },
+  { stepIndex: 11, phase: 'PICK_1', side: 'red', action: 'pick', slot: 3, label: 'Red Pick 3 (R3)' },
+
+  { stepIndex: 12, phase: 'BAN_2', side: 'red', action: 'ban', slot: 4, label: 'Red Ban 4' },
+  { stepIndex: 13, phase: 'BAN_2', side: 'blue', action: 'ban', slot: 4, label: 'Blue Ban 4' },
+  { stepIndex: 14, phase: 'BAN_2', side: 'red', action: 'ban', slot: 5, label: 'Red Ban 5' },
+  { stepIndex: 15, phase: 'BAN_2', side: 'blue', action: 'ban', slot: 5, label: 'Blue Ban 5' },
+
+  { stepIndex: 16, phase: 'PICK_2', side: 'red', action: 'pick', slot: 4, label: 'Red Pick 4 (R4)' },
+  { stepIndex: 17, phase: 'PICK_2', side: 'blue', action: 'pick', slot: 4, label: 'Blue Pick 4 (B4)' },
+  { stepIndex: 18, phase: 'PICK_2', side: 'blue', action: 'pick', slot: 5, label: 'Blue Pick 5 (B5)' },
+  { stepIndex: 19, phase: 'PICK_2', side: 'red', action: 'pick', slot: 5, label: 'Red Pick 5 (R5)' }
+];
+
+const TIER_POWER = {
+  'S+': 2.6,
+  S: 1.7,
+  A: 0.7,
+  B: -0.3
+};
+
+/**
+ * 48-champion 2026 competitive meta pool across all 5 roles:
+ * TOP (10), JGL (10), MID (10), BOT (9), SUP (9) = 48 champions.
+ */
+const CHAMPIONS = [
+  // ========================= TOP (10) =========================
+  {
+    id: 'ambessa',
+    name: 'Ambessa',
+    title: 'Matriarch of War',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'JGL'],
+    monogram: 'AMB',
+    accent: '#D95D39',
+    tier: 'S+',
+    baseWinRate: 52.4,
+    proPresence: 82,
+    archetypes: ['engage', 'split', 'ad_carry', 'early_tempo'],
+    damageProfile: { ad: 0.92, ap: 0.0, trueDmg: 0.08 },
+    ratings: { earlyTempo: 84, teamfight: 86, scaling: 82, objectiveControl: 76, lanePriority: 85 },
+    synergies: {
+      orianna: { score: 2.3, reason: 'Public Execution dive delivers Orianna Shockwave straight onto backline carries' },
+      sejuani: { score: 1.8, reason: 'Rapid melee autos instantly stack Sejuani Permafrost in top-river skirmishes' },
+      rakan: { score: 1.6, reason: 'Layered backline dive follow-up breaks immobile carry formations' }
+    },
+    counters: {
+      gnar: { score: 1.9, reason: 'Relentless dash chains punish Mini-Gnar spacing before Mega bar fills' },
+      rumble: { score: 1.6, reason: 'Dashes exit Equalizer instantly and win extended sidelane all-ins' },
+      jinx: { score: 1.7, reason: 'Unstoppable backline access erases immobile hypercarries' }
+    }
+  },
+  {
+    id: 'ksante',
+    name: "K'Sante",
+    title: 'Pride of Nazumah',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'MID'],
+    monogram: 'KSA',
+    accent: '#C99B3B',
+    tier: 'S+',
+    baseWinRate: 51.8,
+    proPresence: 88,
+    archetypes: ['frontline', 'protect', 'pick', 'scaling'],
+    damageProfile: { ad: 0.78, ap: 0.0, trueDmg: 0.22 },
+    ratings: { earlyTempo: 68, teamfight: 88, scaling: 87, objectiveControl: 84, lanePriority: 74 },
+    synergies: {
+      orianna: { score: 1.9, reason: 'Unkillable anchor holds space while Command: Protect amplifies resistances' },
+      jinx: { score: 1.8, reason: 'Path Maker peels divers and sets up Get Excited reset chains' },
+      azr: null
+    },
+    counters: {
+      renekton: { score: 1.5, reason: 'Outscales early lane aggression and denies tower dives with Path Maker' },
+      vi: { score: 1.6, reason: 'All Out isolates Vi away from her backline follow-up after Cease and Desist' },
+      syndra: { score: 1.4, reason: 'Unstoppable W negates Scatter the Weak stun windows' }
+    }
+  },
+  {
+    id: 'rumble',
+    name: 'Rumble',
+    title: 'Mechanized Menace',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'MID'],
+    monogram: 'RMB',
+    accent: '#E85D04',
+    tier: 'S+',
+    baseWinRate: 52.6,
+    proPresence: 86,
+    archetypes: ['engage', 'ap_carry', 'early_tempo', 'poke'],
+    damageProfile: { ad: 0.05, ap: 0.95, trueDmg: 0.0 },
+    ratings: { earlyTempo: 91, teamfight: 94, scaling: 76, objectiveControl: 93, lanePriority: 92 },
+    synergies: {
+      vi: { score: 2.2, reason: 'Cease and Desist locks primary carry inside full Equalizer burn duration' },
+      skarner: { score: 2.4, reason: 'Impale drags multiple targets directly down the Equalizer carpet' },
+      rell: { score: 2.3, reason: 'Magnet Storm clusters 3+ enemies for game-ending Equalizer wombo' },
+      varus: { score: 1.6, reason: 'Chain of Corruption root guarantees instant Equalizer kill threat' }
+    },
+    counters: {
+      ksante: { score: 1.8, reason: 'Flamespitter wave shove and magic shred bully K’Sante pre-6' },
+      ornn: { score: 1.9, reason: 'Dominates lane priority for first Voidgrubs before Ornn scales' },
+      maokai: { score: 1.5, reason: 'Punishes melee engage clusters around Dragon and Atakhan pits' }
+    }
+  },
+  {
+    id: 'renekton',
+    name: 'Renekton',
+    title: 'Butcher of the Sands',
+    primaryRole: 'TOP',
+    roles: ['TOP'],
+    monogram: 'RNK',
+    accent: '#2D936C',
+    tier: 'S',
+    baseWinRate: 50.9,
+    proPresence: 68,
+    archetypes: ['early_tempo', 'frontline', 'pick'],
+    damageProfile: { ad: 0.9, ap: 0.1, trueDmg: 0.0 },
+    ratings: { earlyTempo: 93, teamfight: 72, scaling: 58, objectiveControl: 80, lanePriority: 91 },
+    synergies: {
+      nidalee: { score: 2.5, reason: 'Point-and-click Ruthless Predator stun guarantees max-range Javelin Toss dive' },
+      taliyah: { score: 2.2, reason: 'Empowered W locks targets cleanly onto Seismic Shove combo' },
+      sejuani: { score: 1.9, reason: 'Triple-hit empowered W instantly triggers Sejuani Permafrost for lethal top dives' }
+    },
+    counters: {
+      jax: { score: 1.6, reason: 'Controls early waves and Voidgrubs prio before Jax reaches 2 items' },
+      camille: { score: 1.7, reason: 'Empowered W shatters Adaptive Defenses shield in every trade' },
+      ambessa: { score: 1.5, reason: 'Point-and-click stun interrupts Ambessa short-trade tempo in lane' }
+    }
+  },
+  {
+    id: 'jax',
+    name: 'Jax',
+    title: 'Grandmaster at Arms',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'JGL'],
+    monogram: 'JAX',
+    accent: '#7B61FF',
+    tier: 'S',
+    baseWinRate: 51.3,
+    proPresence: 64,
+    archetypes: ['split', 'scaling', 'ad_carry', 'pick'],
+    damageProfile: { ad: 0.68, ap: 0.32, trueDmg: 0.0 },
+    ratings: { earlyTempo: 70, teamfight: 78, scaling: 94, objectiveControl: 78, lanePriority: 73 },
+    synergies: {
+      ahri: { score: 1.7, reason: 'High-tempo 1-3-1 sidelane collapse with Charm + Leap Strike follow-up' },
+      orianna: { score: 2.0, reason: 'Leap Strike + Counter Strike delivers Shockwave into the entire enemy team' },
+      rakan: { score: 1.6, reason: 'Synchronized multi-target stun chain in flanking teamfights' }
+    },
+    counters: {
+      camille: { score: 2.1, reason: 'Counter Strike dodges Precision Protocol true damage completely' },
+      kalista: { score: 1.8, reason: 'Counter Strike nullifies Rend stacking during dive windows' },
+      xinzhao: { score: 1.5, reason: 'Negates Xin Zhao auto-attack knockup in skirmishes' }
+    }
+  },
+  {
+    id: 'gnar',
+    name: 'Gnar',
+    title: 'The Missing Link',
+    primaryRole: 'TOP',
+    roles: ['TOP'],
+    monogram: 'GNR',
+    accent: '#E07A5F',
+    tier: 'S',
+    baseWinRate: 51.1,
+    proPresence: 71,
+    archetypes: ['engage', 'split', 'frontline', 'scaling'],
+    damageProfile: { ad: 0.85, ap: 0.15, trueDmg: 0.0 },
+    ratings: { earlyTempo: 76, teamfight: 89, scaling: 84, objectiveControl: 85, lanePriority: 81 },
+    synergies: {
+      orianna: { score: 2.1, reason: 'GNAR! wall slam chains cleanly into Command: Shockwave' },
+      hwei: { score: 1.9, reason: 'Mega-Gnar CC chain traps enemies inside Hwei Spiraling Despair' },
+      ezreal: { score: 1.5, reason: 'Ranged kite + Mega-Gnar disengage dominates neutral river dances' }
+    },
+    counters: {
+      ksante: { score: 1.7, reason: 'Ranged Mini-Gnar harass chips K’Sante down and dictates sidelane waves' },
+      ornn: { score: 1.6, reason: 'Hyper max-HP percent magic damage melts Ornn in sidelanes' },
+      renekton: { score: 1.4, reason: 'Hop spacing avoids Crocodile engage and outscales after Cleaver' }
+    }
+  },
+  {
+    id: 'gragas',
+    name: 'Gragas',
+    title: 'The Rabble Rouser',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'JGL', 'MID'],
+    monogram: 'GRG',
+    accent: '#B56576',
+    tier: 'A',
+    baseWinRate: 50.6,
+    proPresence: 52,
+    archetypes: ['protect', 'pick', 'frontline', 'ap_carry'],
+    damageProfile: { ad: 0.08, ap: 0.92, trueDmg: 0.0 },
+    ratings: { earlyTempo: 74, teamfight: 86, scaling: 77, objectiveControl: 82, lanePriority: 76 },
+    synergies: {
+      yasuo: null,
+      corki: { score: 1.7, reason: 'Explosive Cask resets dive attempts while Corki pokes freely' },
+      varus: { score: 1.6, reason: 'Body Slam + Cask neutralizes hard-engage counters to immobile Varus' }
+    },
+    counters: {
+      jax: { score: 2.0, reason: 'Body Slam interrupts Leap Strike mid-air and neutralizes split push' },
+      ambessa: { score: 1.8, reason: 'Instant disengage breaks Ambessa dash momentum in lane and teamfights' },
+      kennen: null,
+      renekton: { score: 1.6, reason: 'Cancels Slice-and-Dice dashes with Body Slam priority' }
+    }
+  },
+  {
+    id: 'ornn',
+    name: 'Ornn',
+    title: 'Fire Below the Mountain',
+    primaryRole: 'TOP',
+    roles: ['TOP'],
+    monogram: 'ORN',
+    accent: '#C14953',
+    tier: 'A',
+    baseWinRate: 51.0,
+    proPresence: 49,
+    archetypes: ['frontline', 'engage', 'scaling'],
+    damageProfile: { ad: 0.35, ap: 0.65, trueDmg: 0.0 },
+    ratings: { earlyTempo: 60, teamfight: 92, scaling: 95, objectiveControl: 86, lanePriority: 64 },
+    synergies: {
+      jinx: { score: 2.2, reason: 'Masterwork item upgrades + Call of the Forge God create unstoppable late-game fights' },
+      azir: { score: 2.0, reason: 'Long-range primary engage unlocks Azir DPS scaling with mythic item gold value' },
+      syndra: { score: 1.6, reason: 'Forge God brittle knockup confirms easy Syndra stun chains' }
+    },
+    counters: {
+      gnar: { score: 1.2, reason: 'Unstoppable W ignores Mega-Gnar stun and brings superior 5v5 engage' },
+      jhin: { score: 1.6, reason: 'Long-range Forge God forces flashes from immobile ADCs' }
+    }
+  },
+  {
+    id: 'gwen',
+    name: 'Gwen',
+    title: 'Hallowed Seamstress',
+    primaryRole: 'TOP',
+    roles: ['TOP'],
+    monogram: 'GWN',
+    accent: '#38B6FF',
+    tier: 'S',
+    baseWinRate: 51.5,
+    proPresence: 58,
+    archetypes: ['split', 'ap_carry', 'scaling'],
+    damageProfile: { ad: 0.12, ap: 0.56, trueDmg: 0.32 },
+    ratings: { earlyTempo: 67, teamfight: 80, scaling: 95, objectiveControl: 79, lanePriority: 71 },
+    synergies: {
+      sejuani: { score: 1.9, reason: 'High attack speed procs Permafrost and Sejuani frontline lets Gwen free-cut' },
+      nocturne: { score: 1.7, reason: 'Paranoia vision denial allows Gwen Hallowed Mist flanks without poke' },
+      rell: { score: 1.8, reason: 'Clusters enemy frontline so Needlework pierces 3+ champions simultaneously' }
+    },
+    counters: {
+      ksante: { score: 2.5, reason: 'True-damage Snip Snip shreds K’Sante armor stacking at every stage' },
+      ornn: { score: 2.4, reason: 'Completely ignores Ornn tank stats with max-HP magic + true damage' },
+      skarner: { score: 2.1, reason: 'Hallowed Mist denies Skarner engage and shreds his HP pool in seconds' }
+    }
+  },
+  {
+    id: 'camille',
+    name: 'Camille',
+    title: 'The Steel Shadow',
+    primaryRole: 'TOP',
+    roles: ['TOP', 'SUP'],
+    monogram: 'CML',
+    accent: '#4CC9F0',
+    tier: 'A',
+    baseWinRate: 50.8,
+    proPresence: 47,
+    archetypes: ['pick', 'split', 'ad_carry', 'scaling'],
+    damageProfile: { ad: 0.62, ap: 0.0, trueDmg: 0.38 },
+    ratings: { earlyTempo: 74, teamfight: 76, scaling: 90, objectiveControl: 72, lanePriority: 72 },
+    synergies: {
+      galio: null,
+      taliyah: { score: 2.1, reason: 'Hextech Ultimatum traps target while Taliyah threads wall + Seismic Shove' },
+      nocturne: { score: 2.2, reason: 'Global pick isolation guarantees zero-counterplay sidelane kills' },
+      ahri: { score: 1.7, reason: 'Hyper-mobile pick duo punishes any split wave push' }
+    },
+    counters: {
+      gwen: { score: 1.7, reason: 'Hookshot mobility dictates trades around Gwen Mist cooldown' },
+      ziggs: { score: 1.9, reason: 'Hextech Ultimatum locks down artillery mages with zero escape' },
+      jinx: { score: 1.8, reason: 'Unstoppable single-target lockdown erases immobile carries' }
+    }
+  },
+
+  // ========================= JGL (10) =========================
+  {
+    id: 'skarner',
+    name: 'Skarner',
+    title: 'Primordial Sovereign',
+    primaryRole: 'JGL',
+    roles: ['JGL', 'TOP'],
+    monogram: 'SKR',
+    accent: '#7209B7',
+    tier: 'S+',
+    baseWinRate: 52.8,
+    proPresence: 91,
+    archetypes: ['engage', 'frontline', 'pick', 'early_tempo'],
+    damageProfile: { ad: 0.72, ap: 0.28, trueDmg: 0.0 },
+    ratings: { earlyTempo: 85, teamfight: 94, scaling: 83, objectiveControl: 92, lanePriority: 84 },
+    synergies: {
+      rumble: { score: 2.4, reason: 'Multi-man Impale locks enemy carries directly onto Equalizer' },
+      orianna: { score: 2.2, reason: 'Ixtal’s Impact through walls delivers sudden Shockwave angles' },
+      kalista: { score: 1.8, reason: 'Dominates early river skirmishes and secures Voidgrubs on spawn' }
+    },
+    counters: {
+      varus: { score: 1.8, reason: 'Terrain-ignoring E flanks punish Flash-down immobile ADCs' },
+      syndra: { score: 1.6, reason: 'Tanky engage flanks bypass mid-lane zone control' },
+      viego: { score: 1.7, reason: 'Out-tempos early skirmishes and denies reset chains with Impale suppression' }
+    }
+  },
+  {
+    id: 'vi',
+    name: 'Vi',
+    title: 'Piltover Enforcer',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'VI',
+    accent: '#F72585',
+    tier: 'S+',
+    baseWinRate: 52.1,
+    proPresence: 85,
+    archetypes: ['engage', 'pick', 'early_tempo', 'frontline'],
+    damageProfile: { ad: 0.94, ap: 0.0, trueDmg: 0.06 },
+    ratings: { earlyTempo: 87, teamfight: 84, scaling: 73, objectiveControl: 86, lanePriority: 85 },
+    synergies: {
+      ahri: { score: 2.5, reason: 'Classic pro pick duo: Cease and Desist guarantees Charm kill from fog' },
+      aurora: { score: 2.2, reason: 'Point-and-click dive traps carries inside Between Worlds arena' },
+      kaisa: { score: 2.3, reason: 'Instant Plasma stack + Killer Instinct dive erases priority targets' },
+      rumble: { score: 2.2, reason: 'Lockdown sets up full-damage Equalizer across river chokes' }
+    },
+    counters: {
+      kalista: { score: 2.0, reason: 'Unstoppable R completely bypasses Martial Poise kiting' },
+      ezreal: { score: 1.8, reason: 'Follows Arcane Shift cleanly and forces defensive builds' },
+      azir: { score: 1.7, reason: 'Punishes Azir before 3-item spike with guaranteed mid-lane ganks' }
+    }
+  },
+  {
+    id: 'sejuani',
+    name: 'Sejuani',
+    title: 'Fury of the North',
+    primaryRole: 'JGL',
+    roles: ['JGL', 'TOP'],
+    monogram: 'SEJ',
+    accent: '#48CAE4',
+    tier: 'S+',
+    baseWinRate: 51.7,
+    proPresence: 79,
+    archetypes: ['frontline', 'engage', 'protect'],
+    damageProfile: { ad: 0.35, ap: 0.65, trueDmg: 0.0 },
+    ratings: { earlyTempo: 79, teamfight: 89, scaling: 80, objectiveControl: 87, lanePriority: 77 },
+    synergies: {
+      yone: { score: 2.4, reason: 'Melee mid hyper-stacks Permafrost for lethal 2v2 mid/jungle control' },
+      sylas: { score: 2.2, reason: 'Melee passive chains turn every river contest into instant stuns' },
+      renekton: { score: 2.0, reason: 'Guaranteed top-dive lockdown secures Herald and Voidgrubs cleanly' },
+      ambessa: { score: 1.9, reason: 'High melee cadence procs Permafrost reliably in mid-game fights' }
+    },
+    counters: {
+      nidalee: { score: 1.7, reason: 'Glacial Prison catches fragile AP junglers and brings far superior 5v5 frontline' },
+      zyra: { score: 1.6, reason: 'Long-range engage punishes immobile jungle mages around Baron' }
+    }
+  },
+  {
+    id: 'maokai',
+    name: 'Maokai',
+    title: 'Twisted Treant',
+    primaryRole: 'JGL',
+    roles: ['JGL', 'SUP'],
+    monogram: 'MAO',
+    accent: '#52B788',
+    tier: 'S',
+    baseWinRate: 51.6,
+    proPresence: 74,
+    archetypes: ['engage', 'frontline', 'protect', 'poke'],
+    damageProfile: { ad: 0.1, ap: 0.9, trueDmg: 0.0 },
+    ratings: { earlyTempo: 76, teamfight: 90, scaling: 81, objectiveControl: 95, lanePriority: 78 },
+    synergies: {
+      varus: { score: 2.0, reason: 'Sapling vision + Nature’s Grasp setups create oppressive objective poke' },
+      jhin: { score: 2.1, reason: 'Twisted Advance + Sapling slow confirms effortless Deadly Flourish roots' },
+      ziggs: { score: 1.9, reason: 'Complete Dragon/Atakhan pit control with saplings and Hexplosive zoning' }
+    },
+    counters: {
+      nidalee: { score: 1.8, reason: 'Sapling vision denies fog spears and Twisted Advance locks her down' },
+      kalista: { score: 1.7, reason: 'Point-and-click root ignores dashes completely' },
+      kaisa: { score: 1.5, reason: 'Zone control prevents isolated Kai’Sa flank angles' }
+    }
+  },
+  {
+    id: 'leesin',
+    name: 'Lee Sin',
+    title: 'The Blind Monk',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'LEE',
+    accent: '#F4A261',
+    tier: 'S',
+    baseWinRate: 50.8,
+    proPresence: 66,
+    archetypes: ['early_tempo', 'pick', 'ad_carry'],
+    damageProfile: { ad: 0.9, ap: 0.1, trueDmg: 0.0 },
+    ratings: { earlyTempo: 95, teamfight: 76, scaling: 62, objectiveControl: 88, lanePriority: 92 },
+    synergies: {
+      syndra: { score: 1.9, reason: 'Dominant early mid-2v2 skirmish pressure unlocks full river ownership' },
+      ahri: { score: 1.8, reason: 'High-tempo pick synergy snowballs early Voidgrubs and herald towers' },
+      orianna: { score: 2.1, reason: 'Ward-hop Insec kick delivers Shockwave right onto backline carries' }
+    },
+    counters: {
+      zyra: { score: 2.1, reason: 'Early invades punish fragile clearing speed before first item' },
+      viego: { score: 1.6, reason: 'Wins level 3–6 river 1v1s and controls tempo before Viego scales' },
+      jinx: { score: 1.5, reason: 'Dragon’s Rage kick displaces immobile carries into lethal range' }
+    }
+  },
+  {
+    id: 'nocturne',
+    name: 'Nocturne',
+    title: 'Eternal Nightmare',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'NOC',
+    accent: '#5A189A',
+    tier: 'S',
+    baseWinRate: 51.9,
+    proPresence: 70,
+    archetypes: ['pick', 'engage', 'early_tempo'],
+    damageProfile: { ad: 0.92, ap: 0.08, trueDmg: 0.0 },
+    ratings: { earlyTempo: 82, teamfight: 84, scaling: 74, objectiveControl: 83, lanePriority: 81 },
+    synergies: {
+      orianna: { score: 2.7, reason: 'Iconic Nocturne-Orianna Ball Delivery: global Paranoia + unstoppable Shockwave' },
+      aurora: { score: 2.1, reason: 'Darkness masks Between Worlds flank entries for instant teamfight wins' },
+      camille: { score: 2.2, reason: 'Global dive pick duo deletes any sidelane split-pusher on vision' }
+    },
+    counters: {
+      ziggs: { score: 2.1, reason: 'Paranoia vision denial completely breaks poke siege positioning' },
+      jhin: { score: 1.9, reason: 'Forces flashes on cooldown and interrupts Curtain Call channels' },
+      varus: { score: 1.8, reason: 'Spellshield blocks Chain of Corruption while diving immobile ADC' }
+    }
+  },
+  {
+    id: 'viego',
+    name: 'Viego',
+    title: 'The Ruined King',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'VGO',
+    accent: '#2EC4B6',
+    tier: 'S',
+    baseWinRate: 51.4,
+    proPresence: 67,
+    archetypes: ['ad_carry', 'scaling', 'pick'],
+    damageProfile: { ad: 0.88, ap: 0.12, trueDmg: 0.0 },
+    ratings: { earlyTempo: 77, teamfight: 87, scaling: 88, objectiveControl: 85, lanePriority: 78 },
+    synergies: {
+      nautilus: { score: 2.0, reason: 'Guaranteed first pick triggers Viego Sovereign possession reset chain' },
+      rell: { score: 1.9, reason: 'AoE lockup drops first enemy fast to snowball resets' },
+      ahri: { score: 2.0, reason: 'Pick-burst duo reliably secures the opening kill in river skirmishes' }
+    },
+    counters: {
+      sejuani: { score: 1.6, reason: 'Blade of the Ruined King percent-HP shred melts tank junglers mid-game' },
+      maokai: { score: 1.5, reason: 'Out-duels tank junglers on Baron and Atakhan neutral contests' }
+    }
+  },
+  {
+    id: 'zyra',
+    name: 'Zyra',
+    title: 'Rise of the Thorns',
+    primaryRole: 'JGL',
+    roles: ['JGL', 'SUP'],
+    monogram: 'ZYR',
+    accent: '#9D4EDD',
+    tier: 'A',
+    baseWinRate: 51.1,
+    proPresence: 53,
+    archetypes: ['ap_carry', 'poke', 'early_tempo'],
+    damageProfile: { ad: 0.04, ap: 0.96, trueDmg: 0.0 },
+    ratings: { earlyTempo: 86, teamfight: 82, scaling: 75, objectiveControl: 94, lanePriority: 88 },
+    synergies: {
+      corki: { score: 2.1, reason: 'AD mid + AP fast-clear jungle creates textbook dual-threat poke siege' },
+      yone: { score: 2.0, reason: 'Fixes heavy AD mid/top damage profile while Stranglethorns layers with Fate Sealed' },
+      jhin: { score: 1.9, reason: 'Plant harass + Grasping Roots chains seamlessly into Deadly Flourish' }
+    },
+    counters: {
+      skarner: { score: 1.7, reason: 'Zone denial plants + Stranglethorns punish telegraphed river walks' },
+      alistar: { score: 1.6, reason: 'Counter-engage zone control discourages headbutt dives' }
+    }
+  },
+  {
+    id: 'xinzhao',
+    name: 'Xin Zhao',
+    title: 'Seneschal of Demacia',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'XIN',
+    accent: '#3A86FF',
+    tier: 'S',
+    baseWinRate: 51.5,
+    proPresence: 69,
+    archetypes: ['early_tempo', 'engage', 'frontline'],
+    damageProfile: { ad: 0.9, ap: 0.1, trueDmg: 0.0 },
+    ratings: { earlyTempo: 92, teamfight: 83, scaling: 69, objectiveControl: 89, lanePriority: 90 },
+    synergies: {
+      orianna: { score: 2.1, reason: 'Audacious Charge + Crescent Guard zone creates immaculate Shockwave setups' },
+      taliyah: { score: 1.9, reason: 'Early 2v2 skirmish dominance controls every Voidgrub and early Dragon' },
+      aurora: { score: 1.8, reason: 'Locks backline in place while Crescent Guard absorbs ranged retaliation' }
+    },
+    counters: {
+      ezreal: { score: 1.7, reason: 'Crescent Guard completely negates ranged poke from outside the circle' },
+      jhin: { score: 1.7, reason: 'Invulnerability zone blanks Curtain Call during Baron fights' },
+      hwei: { score: 1.6, reason: 'Closes distance cleanly and shrugs off artillery poke with Crescent Guard' }
+    }
+  },
+  {
+    id: 'nidalee',
+    name: 'Nidalee',
+    title: 'The Bestial Huntress',
+    primaryRole: 'JGL',
+    roles: ['JGL'],
+    monogram: 'NID',
+    accent: '#80ED99',
+    tier: 'A',
+    baseWinRate: 50.4,
+    proPresence: 46,
+    archetypes: ['early_tempo', 'poke', 'ap_carry'],
+    damageProfile: { ad: 0.14, ap: 0.86, trueDmg: 0.0 },
+    ratings: { earlyTempo: 96, teamfight: 64, scaling: 66, objectiveControl: 82, lanePriority: 94 },
+    synergies: {
+      renekton: { score: 2.5, reason: 'Pro gold-standard top-jungle dive: point-and-click stun -> guaranteed spear' },
+      corki: { score: 1.9, reason: 'AD mid + AP tempo jungler dominates early skirmishes and poke sieges' },
+      ashe: { score: 1.7, reason: 'Hawkshot vision + Enchanted Crystal Arrow setups fuel fog spears' }
+    },
+    counters: {
+      zyra: { score: 1.8, reason: 'Invades and punishes immobile AP jungler with superior river mobility' },
+      viego: { score: 1.5, reason: 'Snowballs early tempo lead and steals camps before Viego comes online' }
+    }
+  },
+
+  // ========================= MID (10) =========================
+  {
+    id: 'aurora',
+    name: 'Aurora',
+    title: 'Witch Between Worlds',
+    primaryRole: 'MID',
+    roles: ['MID', 'TOP'],
+    monogram: 'AUR',
+    accent: '#FF70A6',
+    tier: 'S+',
+    baseWinRate: 52.7,
+    proPresence: 89,
+    archetypes: ['ap_carry', 'engage', 'pick', 'scaling'],
+    damageProfile: { ad: 0.05, ap: 0.95, trueDmg: 0.0 },
+    ratings: { earlyTempo: 82, teamfight: 95, scaling: 88, objectiveControl: 87, lanePriority: 86 },
+    synergies: {
+      vi: { score: 2.2, reason: 'Dive lockdown pairs with Between Worlds cage to guarantee multi-kill fights' },
+      rell: { score: 2.3, reason: 'Magnet Storm traps entire team inside Aurora realm boundary' },
+      nocturne: { score: 2.1, reason: 'Paranoia vision blackout hides Aurora stealth flank into ultimate' }
+    },
+    counters: {
+      azir: { score: 1.7, reason: 'Realm trap limits Azir drift escape routes in river skirmishes' },
+      jinx: { score: 1.9, reason: 'Immobile carries cannot cross Between Worlds perimeter without Flash' },
+      varus: { score: 1.8, reason: 'Punishes Flash-down immobile ADCs on every objective fight' }
+    }
+  },
+  {
+    id: 'orianna',
+    name: 'Orianna',
+    title: 'Lady of Clockwork',
+    primaryRole: 'MID',
+    roles: ['MID'],
+    monogram: 'ORI',
+    accent: '#00B4D8',
+    tier: 'S+',
+    baseWinRate: 52.0,
+    proPresence: 84,
+    archetypes: ['ap_carry', 'protect', 'scaling', 'engage'],
+    damageProfile: { ad: 0.06, ap: 0.94, trueDmg: 0.0 },
+    ratings: { earlyTempo: 79, teamfight: 95, scaling: 90, objectiveControl: 90, lanePriority: 87 },
+    synergies: {
+      nocturne: { score: 2.7, reason: 'Ball Delivery onto Paranoia creates highest-percentage engage in pro LoL' },
+      ambessa: { score: 2.3, reason: 'Shield + Shockwave supercharges Ambessa backline dive' },
+      skarner: { score: 2.2, reason: 'Impale + Shockwave deletes grouped carries instantly' },
+      xinzhao: { score: 2.1, reason: 'Audacious Charge delivers Ball cleanly into clustered formations' }
+    },
+    counters: {
+      syndra: { score: 1.4, reason: 'Command: Protect shields burst windows and contests mid wave priority cleanly' },
+      ahri: { score: 1.5, reason: 'Bullies early lane waves and out-values in 5v5 Baron fights' }
+    }
+  },
+  {
+    id: 'azir',
+    name: 'Azir',
+    title: 'Emperor of the Sands',
+    primaryRole: 'MID',
+    roles: ['MID'],
+    monogram: 'AZR',
+    accent: '#FFD166',
+    tier: 'S+',
+    baseWinRate: 51.9,
+    proPresence: 87,
+    archetypes: ['ap_carry', 'scaling', 'engage', 'protect'],
+    damageProfile: { ad: 0.04, ap: 0.96, trueDmg: 0.0 },
+    ratings: { earlyTempo: 72, teamfight: 93, scaling: 97, objectiveControl: 91, lanePriority: 79 },
+    synergies: {
+      rell: { score: 2.2, reason: 'Shurima Shuffle + Magnet Storm collapses enemy teams instantly' },
+      ornn: { score: 2.0, reason: 'Scaling frontline + Masterwork upgrade unlocks peak hypercarry DPS' },
+      braum: { score: 1.7, reason: 'Unbreakable frontline buys infinite soldier DPS uptime' }
+    },
+    counters: {
+      sylas: { score: 1.6, reason: 'Range discipline punishes melee farming and outscales in DPS checks' },
+      yone: { score: 1.5, reason: 'Emperor’s Divide knocks Yone away during Spirit Unbound windows' },
+      ornn: { score: 1.6, reason: 'Sustained AP soldier DPS shreds late-game tanks effortlessly' }
+    }
+  },
+  {
+    id: 'ahri',
+    name: 'Ahri',
+    title: 'Nine-Tailed Fox',
+    primaryRole: 'MID',
+    roles: ['MID'],
+    monogram: 'AHR',
+    accent: '#FF4D6D',
+    tier: 'S',
+    baseWinRate: 51.4,
+    proPresence: 73,
+    archetypes: ['pick', 'ap_carry', 'early_tempo'],
+    damageProfile: { ad: 0.04, ap: 0.74, trueDmg: 0.22 },
+    ratings: { earlyTempo: 85, teamfight: 81, scaling: 79, objectiveControl: 78, lanePriority: 86 },
+    synergies: {
+      vi: { score: 2.5, reason: 'Signature pro pick combo: R-lockdown into guaranteed Charm burst' },
+      viego: { score: 2.0, reason: 'Fast pick damage sparks instant Viego reset chain' },
+      jax: { score: 1.7, reason: 'High-mobility sidelane collapse dominates mid-game map tempo' }
+    },
+    counters: {
+      hwei: { score: 1.8, reason: 'Spirit Rush angles punish immobile artillery mages on sidelanes' },
+      syndra: { score: 1.6, reason: 'Mobility dodges Scatter the Weak and controls mid-river roams' }
+    }
+  },
+  {
+    id: 'taliyah',
+    name: 'Taliyah',
+    title: 'The Stoneweaver',
+    primaryRole: 'MID',
+    roles: ['MID', 'JGL'],
+    monogram: 'TLY',
+    accent: '#DDA15E',
+    tier: 'S',
+    baseWinRate: 51.6,
+    proPresence: 75,
+    archetypes: ['pick', 'ap_carry', 'protect', 'early_tempo'],
+    damageProfile: { ad: 0.04, ap: 0.96, trueDmg: 0.0 },
+    ratings: { earlyTempo: 86, teamfight: 87, scaling: 82, objectiveControl: 92, lanePriority: 88 },
+    synergies: {
+      renekton: { score: 2.2, reason: 'Guaranteed stun -> Seismic Shove kill threat around Voidgrubs' },
+      camille: { score: 2.1, reason: 'Weaver’s Wall traps sidelane picks with zero escape' },
+      xinzhao: { score: 1.9, reason: 'Dominates early mid-jungle 2v2 skirmishes and Dragon setups' }
+    },
+    counters: {
+      ambessa: { score: 2.2, reason: 'Unraveled Earth minefield stuns every single Ambessa dash' },
+      kalista: { score: 2.1, reason: 'Minefield punishes Martial Poise hops in teamfights' },
+      rakan: { score: 2.0, reason: 'Denies Grand Entrance + Battle Dance engage paths completely' },
+      ahri: { score: 1.8, reason: 'Punishes Spirit Rush dashes in river corridors' }
+    }
+  },
+  {
+    id: 'syndra',
+    name: 'Syndra',
+    title: 'The Dark Sovereign',
+    primaryRole: 'MID',
+    roles: ['MID'],
+    monogram: 'SYN',
+    accent: '#9B5DE5',
+    tier: 'S',
+    baseWinRate: 51.3,
+    proPresence: 64,
+    archetypes: ['pick', 'ap_carry', 'scaling'],
+    damageProfile: { ad: 0.03, ap: 0.85, trueDmg: 0.12 },
+    ratings: { earlyTempo: 80, teamfight: 84, scaling: 89, objectiveControl: 83, lanePriority: 86 },
+    synergies: {
+      leesin: { score: 1.9, reason: 'Scatter the Weak sets up guaranteed Sonic Wave mid-river picks' },
+      maokai: { score: 1.7, reason: 'Long-range stun + execute controls chokepoints around Atakhan' },
+      ornn: { score: 1.6, reason: 'Frontline protection enables safe Splinter stacking to 120' }
+    },
+    counters: {
+      azir: { score: 1.7, reason: 'Out-bursts Azir pre-3 items and punishes lane CS windows' },
+      hwei: { score: 1.5, reason: 'Long-range stun punishes stationary spellbook casting' }
+    }
+  },
+  {
+    id: 'corki',
+    name: 'Corki',
+    title: 'Daring Bombardier',
+    primaryRole: 'MID',
+    roles: ['MID', 'BOT'],
+    monogram: 'CRK',
+    accent: '#F9C74F',
+    tier: 'S',
+    baseWinRate: 51.2,
+    proPresence: 68,
+    archetypes: ['ad_carry', 'poke', 'early_tempo', 'scaling'],
+    damageProfile: { ad: 0.72, ap: 0.12, trueDmg: 0.16 },
+    ratings: { earlyTempo: 84, teamfight: 83, scaling: 85, objectiveControl: 84, lanePriority: 88 },
+    synergies: {
+      zyra: { score: 2.1, reason: 'Balances AP jungle with high AD mid-lane DPS and siege poke' },
+      nidalee: { score: 1.9, reason: 'Double poke + mixed damage profile suffocates objective setups' },
+      rumble: { score: 1.8, reason: 'Balances AP top lane with strong AD mid shred' }
+    },
+    counters: {
+      orianna: { score: 1.5, reason: 'Early lane wave priority and Gatling armor shred win trades' },
+      azir: { score: 1.4, reason: 'Secures early lane prio for Voidgrubs before Azir spikes' }
+    }
+  },
+  {
+    id: 'yone',
+    name: 'Yone',
+    title: 'The Unforgotten',
+    primaryRole: 'MID',
+    roles: ['MID', 'TOP'],
+    monogram: 'YON',
+    accent: '#E63946',
+    tier: 'S+',
+    baseWinRate: 52.2,
+    proPresence: 81,
+    archetypes: ['ad_carry', 'engage', 'split', 'scaling'],
+    damageProfile: { ad: 0.74, ap: 0.26, trueDmg: 0.0 },
+    ratings: { earlyTempo: 74, teamfight: 91, scaling: 94, objectiveControl: 82, lanePriority: 77 },
+    synergies: {
+      sejuani: { score: 2.4, reason: 'Melee attack speed instantly procs Permafrost in 2v2 skirmishes' },
+      zyra: { score: 2.0, reason: 'Balances AD mid with AP jungle while layering AoE knockups' },
+      rakan: { score: 2.0, reason: 'Grand Entrance groups targets into multi-man Fate Sealed' }
+    },
+    counters: {
+      hwei: { score: 2.0, reason: 'Soul Unbound snaps through poke ranges to threaten all-ins constantly' },
+      ziggs: { score: 1.9, reason: 'Gap-close reach invalidates artillery range on sidelanes' },
+      syndra: { score: 1.5, reason: 'Soul Unbound cleanse timing dodges Scatter the Weak stun' }
+    }
+  },
+  {
+    id: 'sylas',
+    name: 'Sylas',
+    title: 'The Unshackled',
+    primaryRole: 'MID',
+    roles: ['MID', 'TOP'],
+    monogram: 'SYL',
+    accent: '#4361EE',
+    tier: 'S',
+    baseWinRate: 51.3,
+    proPresence: 65,
+    archetypes: ['ap_carry', 'engage', 'pick', 'early_tempo'],
+    damageProfile: { ad: 0.06, ap: 0.94, trueDmg: 0.0 },
+    ratings: { earlyTempo: 82, teamfight: 88, scaling: 83, objectiveControl: 81, lanePriority: 78 },
+    synergies: {
+      sejuani: { score: 2.2, reason: 'Melee passive flurry procs Permafrost effortlessly in river fights' },
+      vi: { score: 1.8, reason: 'Explosive 2v2 dive burst wins mid-game skirmishes' },
+      kalista: { score: 1.5, reason: 'Aggressive skirmish cadence snowballs early Dragons' }
+    },
+    counters: {
+      alistar: { score: 2.3, reason: 'Stealing Unbreakable Will makes Sylas unkillable in 5v5 teamfights' },
+      rumble: { score: 2.0, reason: 'Hijacked Equalizer scales harder with Sylas AP build' },
+      gnar: { score: 1.9, reason: 'Stolen GNAR! ultimate requires zero Rage bar to deploy instantly' },
+      ornn: { score: 1.8, reason: 'Hijacked Call of the Forge God gives free primary engage' }
+    }
+  },
+  {
+    id: 'hwei',
+    name: 'Hwei',
+    title: 'The Visionary',
+    primaryRole: 'MID',
+    roles: ['MID', 'BOT'],
+    monogram: 'HWE',
+    accent: '#4895EF',
+    tier: 'A',
+    baseWinRate: 50.9,
+    proPresence: 51,
+    archetypes: ['ap_carry', 'poke', 'protect', 'scaling'],
+    damageProfile: { ad: 0.04, ap: 0.96, trueDmg: 0.0 },
+    ratings: { earlyTempo: 77, teamfight: 88, scaling: 86, objectiveControl: 91, lanePriority: 85 },
+    synergies: {
+      gnar: { score: 1.9, reason: 'Mega-Gnar lockdown stacks entire enemy team inside Spiraling Despair' },
+      jhin: { score: 2.0, reason: 'Long-range poke + root chain controls Baron and Dragon chokes' },
+      braum: { score: 1.7, reason: 'Peel wall lets Hwei paint zones without dive pressure' }
+    },
+    counters: {
+      orianna: { score: 1.4, reason: 'Matches wave clear and out-ranges poke around neutral pits' },
+      taliyah: { score: 1.5, reason: 'Safe long-range clear limits Taliyah roam windows' }
+    }
+  },
+
+  // ========================= BOT (9) =========================
+  {
+    id: 'varus',
+    name: 'Varus',
+    title: 'Arrow of Retribution',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'VRS',
+    accent: '#B5179E',
+    tier: 'S+',
+    baseWinRate: 52.3,
+    proPresence: 89,
+    archetypes: ['ad_carry', 'poke', 'early_tempo', 'pick'],
+    damageProfile: { ad: 0.72, ap: 0.28, trueDmg: 0.0 },
+    ratings: { earlyTempo: 91, teamfight: 84, scaling: 79, objectiveControl: 89, lanePriority: 94 },
+    synergies: {
+      rumble: { score: 1.8, reason: 'Chain of Corruption + Equalizer deletes clumped frontlines' },
+      maokai: { score: 2.0, reason: 'Sapling vision + Piercing Arrow siege dominates neutral objectives' },
+      renata: { score: 1.9, reason: 'Bailout + Hostile Takeover covers Varus low mobility in lane and fights' },
+      braum: { score: 1.8, reason: 'Protective frontline allows aggressive lethality or on-hit DPS uptime' }
+    },
+    counters: {
+      kaisa: { score: 1.9, reason: 'Range advantage crushes Kai’Sa early lane CS and turret plates' },
+      jinx: { score: 1.7, reason: 'Snowballs bot lane priority and early Dragon stacks before Jinx scales' },
+      xayah: { score: 1.5, reason: 'Out-ranges lane trades and dictates wave state' }
+    }
+  },
+  {
+    id: 'kalista',
+    name: 'Kalista',
+    title: 'Spear of Vengeance',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'KAL',
+    accent: '#06D6A0',
+    tier: 'S+',
+    baseWinRate: 52.1,
+    proPresence: 86,
+    archetypes: ['ad_carry', 'early_tempo', 'engage'],
+    damageProfile: { ad: 0.92, ap: 0.08, trueDmg: 0.0 },
+    ratings: { earlyTempo: 96, teamfight: 80, scaling: 66, objectiveControl: 95, lanePriority: 96 },
+    synergies: {
+      renata: { score: 2.8, reason: 'S-tier pro bot duo: Fate’s Call delivers Renata straight into 5-man Hostile Takeover' },
+      rell: { score: 2.3, reason: 'Fate’s Call launches Rell into unavoidable double-knockup teamfight engage' },
+      alistar: { score: 2.2, reason: 'Unstoppable Fate’s Call dive + Pulverize dominates bot lane 2v2' },
+      nautilus: { score: 2.0, reason: 'Extreme level-2 kill threat and unbeatable objective Rend-Smite secure' }
+    },
+    counters: {
+      ezreal: { score: 1.6, reason: 'Permanent wave push secures Dragon prio and out-secures Smite contests' },
+      jhin: { score: 1.7, reason: 'Relentless all-in pressure punishes Jhin reload windows' }
+    }
+  },
+  {
+    id: 'kaisa',
+    name: "Kai'Sa",
+    title: 'Daughter of the Void',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'KAI',
+    accent: '#7B2CBF',
+    tier: 'S+',
+    baseWinRate: 51.8,
+    proPresence: 83,
+    archetypes: ['ad_carry', 'scaling', 'pick', 'engage'],
+    damageProfile: { ad: 0.58, ap: 0.42, trueDmg: 0.0 },
+    ratings: { earlyTempo: 73, teamfight: 89, scaling: 93, objectiveControl: 83, lanePriority: 74 },
+    synergies: {
+      nautilus: { score: 2.6, reason: 'Triple CC instantly stacks Plasma for lethal level-6 Killer Instinct dives' },
+      rell: { score: 2.4, reason: 'AoE Plasma stacking triggers explosive backline assassination' },
+      vi: { score: 2.3, reason: 'Guaranteed backline Killer Instinct follow-up deletes enemy carries' },
+      leona: { score: 2.2, reason: 'Chain CC procs Passive cleanly from lane phase through late game' }
+    },
+    counters: {
+      ziggs: { score: 1.6, reason: 'Killer Instinct dives past artillery zoning once evolved' },
+      ksante: { score: 1.6, reason: 'Hybrid magic/physical percent-missing-HP passive shreds armor tanks' }
+    }
+  },
+  {
+    id: 'xayah',
+    name: 'Xayah',
+    title: 'The Rebel',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'XAY',
+    accent: '#C9184A',
+    tier: 'S',
+    baseWinRate: 51.4,
+    proPresence: 72,
+    archetypes: ['ad_carry', 'protect', 'scaling'],
+    damageProfile: { ad: 0.96, ap: 0.04, trueDmg: 0.0 },
+    ratings: { earlyTempo: 75, teamfight: 90, scaling: 90, objectiveControl: 84, lanePriority: 79 },
+    synergies: {
+      rakan: { score: 2.7, reason: 'Lovers bot lane buff: empowered Deadly Plumage + extended Battle Dance dash range' },
+      nautilus: { score: 1.8, reason: 'Depth Charge sets up multi-feather Bladecaller roots' },
+      alistar: { score: 1.7, reason: 'Peel + Featherstorm makes backline completely un-diveable' }
+    },
+    counters: {
+      vi: { score: 2.2, reason: 'Featherstorm completely nullifies Cease and Desist burst dive' },
+      nocturne: { score: 2.1, reason: 'Untargetable R ruins Paranoia assassination attempts' },
+      ambessa: { score: 1.9, reason: 'Punishes predictable linear dive paths with Bladecaller snare' },
+      kaisa: { score: 1.6, reason: 'Wins counter-engage fights whenever Kai’Sa dashes forward' }
+    }
+  },
+  {
+    id: 'ezreal',
+    name: 'Ezreal',
+    title: 'Prodigal Explorer',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'EZR',
+    accent: '#00AEEF',
+    tier: 'S',
+    baseWinRate: 51.0,
+    proPresence: 70,
+    archetypes: ['ad_carry', 'poke', 'early_tempo'],
+    damageProfile: { ad: 0.78, ap: 0.22, trueDmg: 0.0 },
+    ratings: { earlyTempo: 84, teamfight: 79, scaling: 81, objectiveControl: 83, lanePriority: 84 },
+    synergies: {
+      bard: { score: 2.2, reason: 'Safe weak-side Ezreal frees Bard to terrorize mid and Voidgrubs' },
+      leona: { score: 1.8, reason: 'High mid-game skirmish burst around 2-item Triforce/Muramana spike' },
+      karma: null,
+      poppy: { score: 1.7, reason: 'Un-diveable safe bot lane while Poppy roams river' }
+    },
+    counters: {
+      nautilus: { score: 1.9, reason: 'Arcane Shift buffers Dredge Line hooks to survive lane pressure' },
+      leona: { score: 1.6, reason: 'Long-range poke chips down engage supports before all-in windows' }
+    }
+  },
+  {
+    id: 'jhin',
+    name: 'Jhin',
+    title: 'The Virtuoso',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'JHN',
+    accent: '#A4133C',
+    tier: 'S',
+    baseWinRate: 51.2,
+    proPresence: 69,
+    archetypes: ['ad_carry', 'pick', 'poke'],
+    damageProfile: { ad: 0.94, ap: 0.06, trueDmg: 0.0 },
+    ratings: { earlyTempo: 82, teamfight: 81, scaling: 78, objectiveControl: 86, lanePriority: 85 },
+    synergies: {
+      maokai: { score: 2.1, reason: 'Saplings + Nature’s Grasp guarantee Deadly Flourish pick chains' },
+      zyra: { score: 1.9, reason: 'Long-range poke root locks down lanes and Dragon river' },
+      hwei: { score: 2.0, reason: 'Artillery zone control turns every Atakhan fight into a shooting gallery' },
+      bard: { score: 1.8, reason: 'Tempered Fate + Curtain Call creates lethal pick setups' }
+    },
+    counters: {
+      ashe: { score: 1.4, reason: 'Matches utility range and wins short Fourth-Shot lane trades' },
+      kaisa: { score: 1.5, reason: 'Controls early bot priority before Kai’Sa Q evolve' }
+    }
+  },
+  {
+    id: 'ashe',
+    name: 'Ashe',
+    title: 'The Frost Archer',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'ASH',
+    accent: '#4EA8DE',
+    tier: 'S',
+    baseWinRate: 51.5,
+    proPresence: 74,
+    archetypes: ['ad_carry', 'pick', 'engage', 'early_tempo'],
+    damageProfile: { ad: 0.92, ap: 0.08, trueDmg: 0.0 },
+    ratings: { earlyTempo: 87, teamfight: 85, scaling: 81, objectiveControl: 90, lanePriority: 91 },
+    synergies: {
+      braum: { score: 2.3, reason: 'Classic pro frost lane: Volley slows guarantee Concussive Blows stun' },
+      renata: { score: 1.9, reason: 'Lane bullying + Hawkshot vision dominates early river tempo' },
+      nidalee: { score: 1.7, reason: 'Hawkshot tracks enemy jungler while Arrow confirms cross-map spears' }
+    },
+    counters: {
+      kalista: { score: 2.3, reason: 'Permanent Frost Shot slows cripple Kalista hop speed and attack cadence' },
+      xayah: { score: 1.6, reason: 'Out-ranges Xayah in lane and forces early Featherstorm via Arrow' }
+    }
+  },
+  {
+    id: 'ziggs',
+    name: 'Ziggs',
+    title: 'Hexplosives Expert',
+    primaryRole: 'BOT',
+    roles: ['BOT', 'MID'],
+    monogram: 'ZGS',
+    accent: '#FB8500',
+    tier: 'A',
+    baseWinRate: 51.3,
+    proPresence: 61,
+    archetypes: ['ap_carry', 'poke', 'early_tempo'],
+    damageProfile: { ad: 0.04, ap: 0.96, trueDmg: 0.0 },
+    ratings: { earlyTempo: 88, teamfight: 81, scaling: 77, objectiveControl: 92, lanePriority: 92 },
+    synergies: {
+      yone: { score: 2.1, reason: 'Fixes AD mid/top heavy drafts while Satchel Charge deletes mid/bot towers fast' },
+      corki: { score: 1.8, reason: 'Double-poke siege melts turrets before enemy scaling comps stabilize' },
+      maokai: { score: 1.9, reason: 'Uncontested Dragon and Baron pit zoning with saplings + Mega Inferno Bomb' }
+    },
+    counters: {
+      jinx: { score: 1.8, reason: 'Destroys bot turret early and denies safe farming windows' },
+      varus: { score: 1.5, reason: 'Matches wave clear safely and pressures first turret gold' }
+    }
+  },
+  {
+    id: 'jinx',
+    name: 'Jinx',
+    title: 'The Loose Cannon',
+    primaryRole: 'BOT',
+    roles: ['BOT'],
+    monogram: 'JNX',
+    accent: '#FF006E',
+    tier: 'A',
+    baseWinRate: 51.1,
+    proPresence: 54,
+    archetypes: ['ad_carry', 'scaling', 'protect'],
+    damageProfile: { ad: 0.97, ap: 0.03, trueDmg: 0.0 },
+    ratings: { earlyTempo: 64, teamfight: 92, scaling: 98, objectiveControl: 87, lanePriority: 68 },
+    synergies: {
+      braum: { score: 2.3, reason: 'Unbreakable frontline + stun peel unlocks late-game Get Excited pentakills' },
+      ornn: { score: 2.2, reason: 'Hard tank engage + upgraded IE/Zeal item creates premier scaling win-con' },
+      ksante: { score: 1.8, reason: 'Elite frontline peel protects Jinx through dive windows' },
+      renata: { score: 2.1, reason: 'Bailout turns one trade into full Get Excited teamfight wipe' }
+    },
+    counters: {
+      ezreal: { score: 1.6, reason: 'Hard outscales Ezreal in 5v5 front-to-back Baron fights' },
+      jhin: { score: 1.7, reason: 'Superior sustained tank-shredding DPS past 25 minutes' }
+    }
+  },
+
+  // ========================= SUP (9) =========================
+  {
+    id: 'rell',
+    name: 'Rell',
+    title: 'The Iron Maiden',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'REL',
+    accent: '#F77F00',
+    tier: 'S+',
+    baseWinRate: 52.3,
+    proPresence: 90,
+    archetypes: ['engage', 'frontline'],
+    damageProfile: { ad: 0.15, ap: 0.85, trueDmg: 0.0 },
+    ratings: { earlyTempo: 84, teamfight: 96, scaling: 81, objectiveControl: 89, lanePriority: 84 },
+    synergies: {
+      rumble: { score: 2.3, reason: 'Magnet Storm clusters enemy carries directly onto Equalizer' },
+      aurora: { score: 2.3, reason: 'AoE engage guarantees 3+ enemies trapped inside Between Worlds' },
+      kaisa: { score: 2.4, reason: 'Instant multi-target Plasma stacking unlocks Killer Instinct dives' },
+      kalista: { score: 2.3, reason: 'Fate’s Call launches Rell into unavoidable double-knockup combos' },
+      azir: { score: 2.2, reason: 'Dual AoE displacement wins Dragon and Baron fights outright' }
+    },
+    counters: {
+      renata: { score: 1.5, reason: 'Shield-shattering Q breaks Bailout defenses and forces defensive ults' },
+      braum: { score: 1.4, reason: 'Shattering Strike breaks shields and bypasses single-angle peel' }
+    }
+  },
+  {
+    id: 'nautilus',
+    name: 'Nautilus',
+    title: 'Titan of the Depths',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'NAU',
+    accent: '#219EBC',
+    tier: 'S+',
+    baseWinRate: 51.7,
+    proPresence: 84,
+    archetypes: ['engage', 'pick', 'frontline', 'early_tempo'],
+    damageProfile: { ad: 0.18, ap: 0.82, trueDmg: 0.0 },
+    ratings: { earlyTempo: 88, teamfight: 87, scaling: 74, objectiveControl: 84, lanePriority: 87 },
+    synergies: {
+      kaisa: { score: 2.6, reason: 'Best Plasma-stacking support in League: Hook + Passive + R kills on sight' },
+      viego: { score: 2.0, reason: 'Point-and-click Depth Charge guarantees opening reset kill' },
+      kalista: { score: 2.0, reason: 'Relentless level-2 all-in lane dominance' }
+    },
+    counters: {
+      varus: { score: 1.8, reason: 'Depth Charge punishes immobile ADCs whenever Flash is down' },
+      jinx: { score: 1.7, reason: 'Forces early lane pressure and reliable backline lockdown' }
+    }
+  },
+  {
+    id: 'leona',
+    name: 'Leona',
+    title: 'The Radiant Dawn',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'LEO',
+    accent: '#FFB703',
+    tier: 'S',
+    baseWinRate: 51.6,
+    proPresence: 77,
+    archetypes: ['engage', 'frontline', 'early_tempo'],
+    damageProfile: { ad: 0.14, ap: 0.86, trueDmg: 0.0 },
+    ratings: { earlyTempo: 87, teamfight: 89, scaling: 76, objectiveControl: 85, lanePriority: 85 },
+    synergies: {
+      kaisa: { score: 2.2, reason: 'Zenith Blade + Solar Flare chains Plasma stacks effortlessly' },
+      ezreal: { score: 1.8, reason: 'High 2-item skirmish lockdown + Sunlight burst' },
+      rumble: { score: 1.9, reason: 'Solar Flare slows and stuns targets inside Equalizer' }
+    },
+    counters: {
+      jhin: { score: 1.7, reason: 'Solar Flare interrupts Curtain Call and punishes lack of dashes' },
+      ziggs: { score: 1.6, reason: 'Long-range engage forces Ziggs off siege positions' }
+    }
+  },
+  {
+    id: 'renata',
+    name: 'Renata Glasc',
+    title: 'The Chem-Baroness',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'REN',
+    accent: '#C77DFF',
+    tier: 'S+',
+    baseWinRate: 52.0,
+    proPresence: 78,
+    archetypes: ['protect', 'early_tempo', 'scaling'],
+    damageProfile: { ad: 0.12, ap: 0.88, trueDmg: 0.0 },
+    ratings: { earlyTempo: 84, teamfight: 93, scaling: 87, objectiveControl: 90, lanePriority: 86 },
+    synergies: {
+      kalista: { score: 2.8, reason: 'Top-priority pro combo: Fate’s Call delivery + Bailout tower-dive immunity' },
+      jinx: { score: 2.1, reason: 'Bailout attack-speed steroid and revive turns fights into Get Excited sweeps' },
+      varus: { score: 1.9, reason: 'Disengage protection empowers aggressive Varus lane dominance' }
+    },
+    counters: {
+      vi: { score: 2.1, reason: 'Hostile Takeover + Bailout completely shuts down single-target dive comps' },
+      nautilus: { score: 1.9, reason: 'Counter-engage ultimate turns Nautilus hook dives against his own team' },
+      ambessa: { score: 1.8, reason: 'Handshake interrupts dashes and Bailout denies reset burst' },
+      xinzhao: { score: 1.7, reason: 'Turns heavy auto-attack divers against their own frontline' }
+    }
+  },
+  {
+    id: 'rakan',
+    name: 'Rakan',
+    title: 'The Charmer',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'RAK',
+    accent: '#FF9F1C',
+    tier: 'S',
+    baseWinRate: 51.5,
+    proPresence: 75,
+    archetypes: ['engage', 'protect', 'pick'],
+    damageProfile: { ad: 0.12, ap: 0.88, trueDmg: 0.0 },
+    ratings: { earlyTempo: 81, teamfight: 92, scaling: 83, objectiveControl: 83, lanePriority: 79 },
+    synergies: {
+      xayah: { score: 2.7, reason: 'Lovers bot lane synergy unlocks extended Battle Dance escape and lethal burst' },
+      yone: { score: 2.0, reason: 'Grand Entrance pulls entire enemy squad into Fate Sealed' },
+      ambessa: { score: 1.7, reason: 'Ultra-fast dive follow-up breaks enemy backline spacing' }
+    },
+    counters: {
+      ashe: { score: 1.5, reason: 'Flash-R-W engage bypasses Frost slows and catches immobile ADCs' },
+      varus: { score: 1.6, reason: 'High-speed flank charm ignores Varus poke zoning' }
+    }
+  },
+  {
+    id: 'alistar',
+    name: 'Alistar',
+    title: 'The Minotaur',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'ALI',
+    accent: '#6C757D',
+    tier: 'S',
+    baseWinRate: 51.2,
+    proPresence: 71,
+    archetypes: ['engage', 'frontline', 'protect'],
+    damageProfile: { ad: 0.15, ap: 0.85, trueDmg: 0.0 },
+    ratings: { earlyTempo: 79, teamfight: 91, scaling: 80, objectiveControl: 86, lanePriority: 76 },
+    synergies: {
+      kalista: { score: 2.2, reason: 'Fate’s Call into Pulverize + Unbreakable Will dives towers cleanly' },
+      xayah: { score: 1.7, reason: 'Dual peel + counter-engage protects scaling feathers' },
+      orianna: { score: 1.8, reason: 'Unkillable Ball carrier walks directly into backline carries' }
+    },
+    counters: {
+      nautilus: { score: 1.9, reason: 'Headbutt knocks enemy carries away and Unbreakable Will cleanses hook CC' },
+      leona: { score: 1.8, reason: 'Pulverize interrupts Zenith Blade and wins counter-engage 2v2s' },
+      rell: { score: 1.6, reason: 'Headbutt disrupts Ferromancy crash-down mid-flight' }
+    }
+  },
+  {
+    id: 'poppy',
+    name: 'Poppy',
+    title: 'Keeper of the Hammer',
+    primaryRole: 'SUP',
+    roles: ['SUP', 'JGL', 'TOP'],
+    monogram: 'POP',
+    accent: '#5E60CE',
+    tier: 'S',
+    baseWinRate: 51.8,
+    proPresence: 74,
+    archetypes: ['protect', 'frontline', 'pick', 'early_tempo'],
+    damageProfile: { ad: 0.88, ap: 0.12, trueDmg: 0.0 },
+    ratings: { earlyTempo: 86, teamfight: 88, scaling: 77, objectiveControl: 94, lanePriority: 84 },
+    synergies: {
+      ezreal: { score: 1.7, reason: 'Un-diveable lane enables Poppy roams to Voidgrubs and mid' },
+      corki: { score: 1.6, reason: 'Keeper’s Verdict resets enemy engages around Dragon objectives' },
+      varus: { score: 1.7, reason: 'Steadfast Presence shields immobile Varus from every dash threat' }
+    },
+    counters: {
+      vi: { score: 2.5, reason: 'Steadfast Presence grounds Vault Breaker and Keeper’s Verdict yeets jungler off Baron' },
+      leesin: { score: 2.4, reason: 'Steadfast Presence shuts down Resonating Strike and Safeguard completely' },
+      ambessa: { score: 2.4, reason: 'Completely locks down Ambessa multi-dash kit in every skirmish' },
+      rakan: { score: 2.3, reason: 'Cancels Grand Entrance + W engages instantaneously' },
+      rell: { score: 2.1, reason: 'Interrupts Ferromancy crash-down and denies primary engage' },
+      kalista: { score: 2.0, reason: 'Grounds Martial Poise dashes inside teamfights' }
+    }
+  },
+  {
+    id: 'braum',
+    name: 'Braum',
+    title: 'Heart of the Freljord',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'BRM',
+    accent: '#0096C7',
+    tier: 'S',
+    baseWinRate: 51.4,
+    proPresence: 67,
+    archetypes: ['protect', 'frontline'],
+    damageProfile: { ad: 0.25, ap: 0.75, trueDmg: 0.0 },
+    ratings: { earlyTempo: 77, teamfight: 90, scaling: 82, objectiveControl: 86, lanePriority: 77 },
+    synergies: {
+      ashe: { score: 2.3, reason: 'Frost slow + rapid attacks stack Concussive Blows stun on sight' },
+      jinx: { score: 2.3, reason: 'Unbreakable shield lets Jinx melt front-to-back fights safely' },
+      varus: { score: 1.8, reason: 'Protects immobile Varus while Glacial Fissure controls river chokes' },
+      azir: { score: 1.7, reason: 'Stops enemy engage cold while Azir soldiers wipe the frontline' }
+    },
+    counters: {
+      ornn: { score: 2.3, reason: 'Unbreakable completely deletes Call of the Forge God ram mid-flight' },
+      rumble: { score: 1.9, reason: 'Blocks Electro Harpoons and peels melee dives out of Equalizer' },
+      nautilus: { score: 1.9, reason: 'Stand Behind Me absorbs hooks and counter-stuns divers with Passive' },
+      varus: { score: 1.7, reason: 'Unbreakable erases Chain of Corruption and Piercing Arrow poke' }
+    }
+  },
+  {
+    id: 'bard',
+    name: 'Bard',
+    title: 'The Wandering Caretaker',
+    primaryRole: 'SUP',
+    roles: ['SUP'],
+    monogram: 'BRD',
+    accent: '#E9C46A',
+    tier: 'A',
+    baseWinRate: 51.1,
+    proPresence: 52,
+    archetypes: ['pick', 'protect', 'early_tempo'],
+    damageProfile: { ad: 0.14, ap: 0.86, trueDmg: 0.0 },
+    ratings: { earlyTempo: 85, teamfight: 86, scaling: 81, objectiveControl: 89, lanePriority: 78 },
+    synergies: {
+      ezreal: { score: 2.2, reason: 'Self-sufficient Ezreal unlocks full-map Bard roam tempo to Voidgrubs' },
+      jhin: { score: 1.8, reason: 'Tempered Fate stasis lines up guaranteed Deadly Flourish + Curtain Call' },
+      varus: { score: 1.7, reason: 'Magical Journey flank angles create lethal mid-game pick pressure' }
+    },
+    counters: {
+      renata: { score: 1.7, reason: 'Tempered Fate cancels Hostile Takeover waves and roams faster to Voidgrubs' },
+      jinx: { score: 1.6, reason: 'Tempered Fate freezes immobile carries for instant pick follow-up' }
+    }
+  }
+].map((champ) => {
+  // Strip any null placeholders cleanly
+  const cleanSynergies = {};
+  for (const [k, v] of Object.entries(champ.synergies || {})) {
+    if (v) cleanSynergies[k] = v;
+  }
+  const cleanCounters = {};
+  for (const [k, v] of Object.entries(champ.counters || {})) {
+    if (v) cleanCounters[k] = v;
+  }
+  return { ...champ, synergies: cleanSynergies, counters: cleanCounters };
+});
+
+const CHAMPION_MAP = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c]));
+
+function getChampion(id) {
+  return CHAMPION_MAP[id] || null;
+}
+
+function createEmptyGame(gameNumber = 1) {
+  return {
+    gameNumber,
+    winner: null,
+    blueBans: [],
+    redBans: [],
+    bluePicks: [],
+    redPicks: [],
+    history: []
+  };
+}
+
+function createSeriesState(options = {}) {
+  return {
+    seriesName: options.seriesName || 'Cloud9 vs Rival — 2026 Hard Fearless Bo5',
+    blueTeamName: options.blueTeamName || 'Cloud9',
+    redTeamName: options.redTeamName || 'Opponent',
+    fearlessMode: options.fearlessMode || 'hard',
+    currentGameIndex: options.currentGameIndex ?? 0,
+    games: [
+      createEmptyGame(1),
+      createEmptyGame(2),
+      createEmptyGame(3),
+      createEmptyGame(4),
+      createEmptyGame(5)
+    ]
+  };
+}
+
+function cloneSeriesState(state) {
+  return JSON.parse(JSON.stringify(state));
+}
+
+/**
+ * Computes all champions locked by 2026 Fearless Draft prior to `gameIndex`.
+ * In 'hard' mode (official 2026 Riot global format): every champion picked by EITHER team
+ * in Games 1..gameIndex is permanently locked for BOTH teams in all remaining games.
+ */
+function getFearlessLockedMap(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const locked = new Map();
+  if (seriesState.fearlessMode === 'off') return locked;
+
+  for (let g = 0; g < gameIndex; g += 1) {
+    const game = seriesState.games[g];
+    if (!game) continue;
+    for (const pick of game.bluePicks || []) {
+      const id = typeof pick === 'string' ? pick : pick.championId;
+      if (id && !locked.has(id)) {
+        locked.set(id, {
+          championId: id,
+          lockedInGame: g + 1,
+          pickedBySide: 'blue',
+          pickedByRole: typeof pick === 'string' ? CHAMPION_MAP[id]?.primaryRole : pick.role
+        });
+      }
+    }
+    for (const pick of game.redPicks || []) {
+      const id = typeof pick === 'string' ? pick : pick.championId;
+      if (id && !locked.has(id)) {
+        locked.set(id, {
+          championId: id,
+          lockedInGame: g + 1,
+          pickedBySide: 'red',
+          pickedByRole: typeof pick === 'string' ? CHAMPION_MAP[id]?.primaryRole : pick.role
+        });
+      }
+    }
+  }
+  return locked;
+}
+
+function isChampionLockedForSide(seriesState, championId, side, gameIndex = seriesState.currentGameIndex) {
+  if (seriesState.fearlessMode === 'off') return null;
+  const lockedMap = getFearlessLockedMap(seriesState, gameIndex);
+  const entry = lockedMap.get(championId);
+  if (!entry) return null;
+  if (seriesState.fearlessMode === 'soft' && entry.pickedBySide !== side) {
+    return null;
+  }
+  return entry;
+}
+
+function getUsedInGameSet(game) {
+  const used = new Set();
+  for (const id of game.blueBans || []) used.add(id);
+  for (const id of game.redBans || []) used.add(id);
+  for (const p of game.bluePicks || []) used.add(typeof p === 'string' ? p : p.championId);
+  for (const p of game.redPicks || []) used.add(typeof p === 'string' ? p : p.championId);
+  return used;
+}
+
+function getCurrentTurn(game) {
+  const count =
+    (game.blueBans?.length || 0) +
+    (game.redBans?.length || 0) +
+    (game.bluePicks?.length || 0) +
+    (game.redPicks?.length || 0);
+  if (count >= DRAFT_SEQUENCE.length) {
+    return {
+      stepIndex: DRAFT_SEQUENCE.length,
+      totalSteps: DRAFT_SEQUENCE.length,
+      side: null,
+      action: null,
+      phase: 'COMPLETE',
+      label: 'Draft Complete',
+      isComplete: true
+    };
+  }
+  return {
+    ...DRAFT_SEQUENCE[count],
+    totalSteps: DRAFT_SEQUENCE.length,
+    isComplete: false
+  };
+}
+
+/**
+ * Optimal exact role assignment for 1..5 drafted champions, supporting pro flex picks
+ * (e.g., Aurora TOP/MID, Ambessa TOP/JGL, Rumble TOP/MID, Skarner JGL/TOP, Poppy SUP/JGL/TOP).
+ */
+function assignBestRoles(picks) {
+  const ids = picks.map((p) => (typeof p === 'string' ? p : p.championId)).filter((id) => CHAMPION_MAP[id]);
+  if (ids.length === 0) return [];
+
+  let bestScore = -Infinity;
+  let bestAssignment = null;
+
+  function backtrack(idx, usedRoles, current) {
+    if (idx === ids.length) {
+      let score = 0;
+      for (const item of current) {
+        const champ = CHAMPION_MAP[item.championId];
+        if (champ.primaryRole === item.role) score += 100;
+        else if (champ.roles.includes(item.role)) score += 70;
+        else score -= 40;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestAssignment = current.map((x) => ({ ...x }));
+      }
+      return;
+    }
+
+    const champ = CHAMPION_MAP[ids[idx]];
+    // Try preferred roles first, then remaining open roles
+    const orderedRoles = [
+      champ.primaryRole,
+      ...champ.roles.filter((r) => r !== champ.primaryRole),
+      ...ROLES.filter((r) => !champ.roles.includes(r))
+    ];
+
+    for (const role of orderedRoles) {
+      if (usedRoles.has(role)) continue;
+      usedRoles.add(role);
+      current.push({ championId: champ.id, role });
+      backtrack(idx + 1, usedRoles, current);
+      current.pop();
+      usedRoles.delete(role);
+    }
+  }
+
+  backtrack(0, new Set(), []);
+  return bestAssignment || ids.map((id, i) => ({ championId: id, role: ROLES[i % ROLES.length] }));
+}
+
+function getOpenRoles(picks) {
+  const assigned = assignBestRoles(picks);
+  const filled = new Set(assigned.map((a) => a.role));
+  return ROLES.filter((r) => !filled.has(r));
+}
+
+function applyDraftAction(seriesState, championId, options = {}) {
+  const champ = CHAMPION_MAP[championId];
+  if (!champ) {
+    throw new Error(`Unknown champion: ${championId}`);
+  }
+
+  const next = cloneSeriesState(seriesState);
+  const gameIdx = options.gameIndex ?? next.currentGameIndex;
+  const game = next.games[gameIdx];
+  if (!game) {
+    throw new Error(`Invalid game index: ${gameIdx}`);
+  }
+
+  const turn = getCurrentTurn(game);
+  const side = options.side || turn.side;
+  const action = options.action || turn.action;
+
+  if (!side || !action) {
+    throw new Error('Draft is already complete for this game');
+  }
+
+  // Enforce Fearless Draft lockout invariant
+  const lockEntry = isChampionLockedForSide(next, championId, side, gameIdx);
+  if (lockEntry) {
+    throw new Error(
+      `${champ.name} is Fearless Locked (picked in Game ${lockEntry.lockedInGame} by ${lockEntry.pickedBySide.toUpperCase()})`
+    );
+  }
+
+  // Enforce zero duplicate picks/bans in the current game
+  const usedInGame = getUsedInGameSet(game);
+  if (usedInGame.has(championId)) {
+    throw new Error(`${champ.name} is already picked or banned in Game ${game.gameNumber}`);
+  }
+
+  if (action === 'ban') {
+    const arr = side === 'blue' ? game.blueBans : game.redBans;
+    if (arr.length >= 5) {
+      throw new Error(`${side.toUpperCase()} already has 5 bans`);
+    }
+    arr.push(championId);
+    game.history.push({
+      stepIndex: turn.stepIndex,
+      side,
+      action: 'ban',
+      championId
+    });
+  } else if (action === 'pick') {
+    const arr = side === 'blue' ? game.bluePicks : game.redPicks;
+    if (arr.length >= 5) {
+      throw new Error(`${side.toUpperCase()} already has 5 picks`);
+    }
+    arr.push({ championId, role: options.role || champ.primaryRole });
+    // Re-optimize flex role assignments across team
+    const rebalanced = assignBestRoles(arr);
+    if (side === 'blue') game.bluePicks = rebalanced;
+    else game.redPicks = rebalanced;
+
+    const assignedRole = rebalanced.find((p) => p.championId === championId)?.role || champ.primaryRole;
+    game.history.push({
+      stepIndex: turn.stepIndex,
+      side,
+      action: 'pick',
+      championId,
+      role: assignedRole
+    });
+  } else {
+    throw new Error(`Invalid draft action: ${action}`);
+  }
+
+  return next;
+}
+
+function undoLastAction(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const next = cloneSeriesState(seriesState);
+  const game = next.games[gameIndex];
+  if (!game || !game.history.length) return next;
+
+  const last = game.history.pop();
+  if (last.action === 'ban') {
+    const arr = last.side === 'blue' ? game.blueBans : game.redBans;
+    const idx = arr.lastIndexOf(last.championId);
+    if (idx !== -1) arr.splice(idx, 1);
+  } else if (last.action === 'pick') {
+    const arr = last.side === 'blue' ? game.bluePicks : game.redPicks;
+    const idx = arr.findIndex((p) => (typeof p === 'string' ? p : p.championId) === last.championId);
+    if (idx !== -1) arr.splice(idx, 1);
+    const rebalanced = assignBestRoles(arr);
+    if (last.side === 'blue') game.bluePicks = rebalanced;
+    else game.redPicks = rebalanced;
+  }
+  return next;
+}
+
+function advanceToNextGame(seriesState, winner = 'blue') {
+  const next = cloneSeriesState(seriesState);
+  const current = next.games[next.currentGameIndex];
+  if (current) {
+    current.winner = winner;
+  }
+  if (next.currentGameIndex < 4) {
+    next.currentGameIndex += 1;
+  }
+  return next;
+}
+
+function getSeriesScore(seriesState) {
+  let blue = 0;
+  let red = 0;
+  for (const g of seriesState.games || []) {
+    if (g.winner === 'blue') blue += 1;
+    else if (g.winner === 'red') red += 1;
+  }
+  return { blue, red };
+}
+
+/**
+ * Computes remaining viable champions per role and flags Fearless Pinch-Ban vulnerabilities.
+ */
+function computeRoleDepthAndPinch(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const game = seriesState.games[gameIndex];
+  const lockedMap = getFearlessLockedMap(seriesState, gameIndex);
+  const usedInGame = getUsedInGameSet(game);
+
+  const blueOpen = new Set(getOpenRoles(game.bluePicks));
+  const redOpen = new Set(getOpenRoles(game.redPicks));
+
+  const roleDepth = {};
+  const pinchAlerts = [];
+
+  for (const role of ROLES) {
+    const pool = CHAMPIONS.filter((c) => c.roles.includes(role));
+    const primaryPool = CHAMPIONS.filter((c) => c.primaryRole === role);
+    const available = pool.filter((c) => !lockedMap.has(c.id) && !usedInGame.has(c.id));
+    const availablePrimary = primaryPool.filter((c) => !lockedMap.has(c.id) && !usedInGame.has(c.id));
+    const availablePriority = available.filter((c) => c.tier === 'S+' || c.tier === 'S');
+    const lockedCount = primaryPool.filter((c) => lockedMap.has(c.id)).length;
+    const bannedCount = primaryPool.filter(
+      (c) => game.blueBans.includes(c.id) || game.redBans.includes(c.id)
+    ).length;
+
+    let severity = 'HEALTHY';
+    if (availablePriority.length <= 2 || availablePrimary.length <= 2) {
+      severity = 'CRITICAL';
+    } else if (availablePriority.length <= 3 || availablePrimary.length <= 4) {
+      severity = 'HIGH';
+    } else if (availablePriority.length <= 5) {
+      severity = 'WATCH';
+    }
+
+    let vulnerableSide = null;
+    if (blueOpen.has(role) && !redOpen.has(role)) vulnerableSide = 'blue';
+    else if (redOpen.has(role) && !blueOpen.has(role)) vulnerableSide = 'red';
+    else if (blueOpen.has(role) && redOpen.has(role)) vulnerableSide = 'both';
+
+    roleDepth[role] = {
+      role,
+      label: ROLE_LABELS[role],
+      totalRolePool: primaryPool.length,
+      availableCount: available.length,
+      availablePrimaryCount: availablePrimary.length,
+      availablePriorityCount: availablePriority.length,
+      lockedPrimaryCount: lockedCount,
+      bannedPrimaryCount: bannedCount,
+      severity,
+      blueNeedsRole: blueOpen.has(role),
+      redNeedsRole: redOpen.has(role),
+      vulnerableSide,
+      topRemaining: available
+        .sort((a, b) => (TIER_POWER[b.tier] - TIER_POWER[a.tier]) || (b.baseWinRate - a.baseWinRate))
+        .slice(0, 4)
+        .map((c) => c.id)
+    };
+
+    if ((severity === 'CRITICAL' || severity === 'HIGH') && vulnerableSide) {
+      const targetLabel =
+        vulnerableSide === 'both'
+          ? 'Both Teams'
+          : vulnerableSide === 'blue'
+            ? seriesState.blueTeamName
+            : seriesState.redTeamName;
+      pinchAlerts.push({
+        role,
+        severity,
+        vulnerableSide,
+        availablePriorityCount: availablePriority.length,
+        availablePrimaryCount: availablePrimary.length,
+        topRemaining: roleDepth[role].topRemaining,
+        message: `${role} ${severity} PINCH: Only ${availablePriority.length} S/S+ picks left (${availablePrimary.length} primary) — ${targetLabel} still open!`
+      });
+    }
+  }
+
+  pinchAlerts.sort((a, b) => {
+    const rank = { CRITICAL: 2, HIGH: 1, WATCH: 0 };
+    return (rank[b.severity] - rank[a.severity]) || (a.availablePriorityCount - b.availablePriorityCount);
+  });
+
+  return { roleDepth, pinchAlerts };
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function round1(value) {
+  return Math.round(value * 10) / 10;
+}
+
+function computeDamageMix(assignedPicks) {
+  if (!assignedPicks.length) {
+    return { adPct: 50, apPct: 50, truePct: 0, balanceScore: 72, penalty: 0, verdict: 'No picks yet' };
+  }
+  // Weight damage carries heavier than pure supports/tanks
+  const roleWeight = { TOP: 1.0, JGL: 0.9, MID: 1.25, BOT: 1.3, SUP: 0.35 };
+  let ad = 0;
+  let ap = 0;
+  let trueDmg = 0;
+  let totalW = 0;
+
+  for (const p of assignedPicks) {
+    const c = CHAMPION_MAP[p.championId];
+    if (!c) continue;
+    const w = roleWeight[p.role] ?? 1.0;
+    ad += c.damageProfile.ad * w;
+    ap += c.damageProfile.ap * w;
+    trueDmg += c.damageProfile.trueDmg * w;
+    totalW += w;
+  }
+
+  const adPct = Math.round((ad / totalW) * 100);
+  const apPct = Math.round((ap / totalW) * 100);
+  const truePct = Math.max(0, 100 - adPct - apPct);
+
+  // Apply gentle warning at 3 picks (when Mid/Top may still be open), full penalty at 4-5 picks
+  const countScale = assignedPicks.length <= 2 ? 0 : assignedPicks.length === 3 ? 0.28 : assignedPicks.length === 4 ? 0.72 : 1.0;
+  const dominant = Math.max(adPct, apPct);
+  let penalty = 0;
+  let verdict = 'Balanced Hybrid';
+
+  if (assignedPicks.length >= 3) {
+    if (dominant >= 86) {
+      penalty = -4.8 * countScale;
+      verdict =
+        assignedPicks.length >= 4
+          ? adPct > apPct
+            ? 'Critical Full-AD Trap'
+            : 'Critical Full-AP Trap'
+          : adPct > apPct
+            ? 'Needs AP Threat'
+            : 'Needs AD Threat';
+    } else if (dominant >= 76) {
+      penalty = -2.4 * countScale;
+      verdict = adPct > apPct ? 'Heavy AD Skew' : 'Heavy AP Skew';
+    } else if (dominant <= 64 && adPct >= 26 && apPct >= 26) {
+      penalty = 1.2 * countScale;
+      verdict = truePct >= 8 ? 'Optimal Hybrid + True Shred' : 'Optimal Balanced AP/AD';
+    } else {
+      verdict = adPct >= apPct ? 'AD-Leaning Hybrid' : 'AP-Leaning Hybrid';
+    }
+  } else if (assignedPicks.length >= 1) {
+    verdict = adPct >= apPct ? 'AD Opening' : 'AP Opening';
+  }
+
+  // Radar 0-100 score
+  const idealSpread = 100 - Math.abs(adPct - apPct) * 1.05 + truePct * 0.7;
+  const balanceScore = Math.round(clamp(idealSpread, 28, 98));
+
+  return { adPct, apPct, truePct, balanceScore, penalty: round1(penalty), verdict };
+}
+
+function evaluateTeamSynergies(assignedPicks) {
+  const links = [];
+  let totalScore = 0;
+
+  for (let i = 0; i < assignedPicks.length; i += 1) {
+    for (let j = i + 1; j < assignedPicks.length; j += 1) {
+      const a = CHAMPION_MAP[assignedPicks[i].championId];
+      const b = CHAMPION_MAP[assignedPicks[j].championId];
+      if (!a || !b) continue;
+
+      const directAB = a.synergies[b.id];
+      const directBA = b.synergies[a.id];
+      if (directAB || directBA) {
+        const best = (directAB?.score || 0) >= (directBA?.score || 0) ? directAB : directBA;
+        totalScore += best.score;
+        links.push({
+          pair: [a.id, b.id],
+          names: `${a.name} + ${b.name}`,
+          score: best.score,
+          reason: best.reason
+        });
+      } else {
+        // Subtle archetype micro-synergy
+        const aArch = new Set(a.archetypes);
+        const bArch = new Set(b.archetypes);
+        if (aArch.has('engage') && bArch.has('engage')) {
+          totalScore += 0.25;
+        } else if ((aArch.has('protect') && bArch.has('scaling')) || (bArch.has('protect') && aArch.has('scaling'))) {
+          totalScore += 0.3;
+        } else if (aArch.has('poke') && bArch.has('poke')) {
+          totalScore += 0.25;
+        } else if (aArch.has('pick') && bArch.has('pick')) {
+          totalScore += 0.25;
+        } else if ((aArch.has('frontline') && bArch.has('ad_carry')) || (bArch.has('frontline') && aArch.has('ad_carry'))) {
+          totalScore += 0.2;
+        }
+      }
+    }
+  }
+
+  links.sort((x, y) => y.score - x.score);
+  return { totalScore: round1(totalScore), links };
+}
+
+function evaluateCounters(bluePicks, redPicks) {
+  const matchups = [];
+  let blueNet = 0;
+
+  for (const bp of bluePicks) {
+    const bChamp = CHAMPION_MAP[bp.championId];
+    if (!bChamp) continue;
+    for (const rp of redPicks) {
+      const rChamp = CHAMPION_MAP[rp.championId];
+      if (!rChamp) continue;
+      const sameLane = bp.role === rp.role;
+      const laneMult = sameLane ? 1.25 : 0.85;
+
+      const bCountersR = bChamp.counters[rChamp.id];
+      if (bCountersR) {
+        const weighted = round1(bCountersR.score * laneMult);
+        blueNet += weighted;
+        matchups.push({
+          favoredSide: 'blue',
+          winnerId: bChamp.id,
+          loserId: rChamp.id,
+          winnerName: bChamp.name,
+          loserName: rChamp.name,
+          sameLane,
+          role: bp.role,
+          delta: weighted,
+          reason: bCountersR.reason
+        });
+      }
+
+      const rCountersB = rChamp.counters[bChamp.id];
+      if (rCountersB) {
+        const weighted = round1(rCountersB.score * laneMult);
+        blueNet -= weighted;
+        matchups.push({
+          favoredSide: 'red',
+          winnerId: rChamp.id,
+          loserId: bChamp.id,
+          winnerName: rChamp.name,
+          loserName: bChamp.name,
+          sameLane,
+          role: rp.role,
+          delta: weighted,
+          reason: rCountersB.reason
+        });
+      }
+    }
+  }
+
+  // Macro archetype triangle: Engage > Poke > Protect > Engage
+  const countArch = (picks, tag) =>
+    picks.filter((p) => CHAMPION_MAP[p.championId]?.archetypes.includes(tag)).length;
+
+  const bEng = countArch(bluePicks, 'engage');
+  const bPoke = countArch(bluePicks, 'poke');
+  const bProt = countArch(bluePicks, 'protect');
+  const rEng = countArch(redPicks, 'engage');
+  const rPoke = countArch(redPicks, 'poke');
+  const rProt = countArch(redPicks, 'protect');
+
+  const macroDelta =
+    (bEng * rPoke - rEng * bPoke) * 0.22 +
+    (bPoke * rProt - rPoke * bProt) * 0.2 +
+    (bProt * rEng - rProt * bEng) * 0.22;
+
+  blueNet += macroDelta;
+  matchups.sort((a, b) => b.delta - a.delta);
+
+  return { blueNet: round1(blueNet), matchups };
+}
+
+function evaluateCompShape(assignedPicks) {
+  if (!assignedPicks.length) {
+    return { score: 0, tags: ['Drafting...'], issues: [] };
+  }
+  const champs = assignedPicks.map((p) => CHAMPION_MAP[p.championId]).filter(Boolean);
+  const counts = {};
+  for (const c of champs) {
+    for (const a of c.archetypes) {
+      counts[a] = (counts[a] || 0) + 1;
+    }
+  }
+
+  let score = 0;
+  const issues = [];
+  const n = champs.length;
+
+  if (n >= 4) {
+    if ((counts.frontline || 0) >= 1) score += 0.6;
+    else {
+      score -= n === 5 ? 2.6 : 1.3;
+      issues.push('No Frontline Anchor');
+    }
+
+    if ((counts.engage || 0) >= 1 || (counts.pick || 0) >= 2) score += 0.5;
+    else {
+      score -= n === 5 ? 2.0 : 1.0;
+      issues.push('Low Hard-Engage Threat');
+    }
+
+    if ((counts.scaling || 0) >= 1 && (counts.early_tempo || 0) >= 1) {
+      score += 0.4;
+    }
+  } else if (n === 3) {
+    if ((counts.frontline || 0) === 0) issues.push('Needs Frontline');
+    if ((counts.engage || 0) === 0 && (counts.pick || 0) === 0) issues.push('Needs Engage/Pick');
+  }
+
+  const labelMap = {
+    engage: 'Hard Engage',
+    poke: 'Siege Poke',
+    protect: 'Protect Carry',
+    split: '1-3-1 Split',
+    pick: 'Fog Pick',
+    frontline: 'Front-to-Back',
+    scaling: 'Late Scaling',
+    early_tempo: 'Early Tempo'
+  };
+
+  const tags = Object.entries(counts)
+    .filter(([k]) => labelMap[k])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([k]) => labelMap[k]);
+
+  return { score: round1(score), tags: tags.length ? tags : ['Flex Setup'], issues };
+}
+
+function computeRadar(assignedPicks, damageMix, synergyScore) {
+  if (!assignedPicks.length) {
+    return {
+      earlyTempo: 50,
+      teamfight: 50,
+      scaling: 50,
+      damageBalance: 65,
+      objectiveControl: 50
+    };
+  }
+  const champs = assignedPicks.map((p) => CHAMPION_MAP[p.championId]).filter(Boolean);
+  const avg = (key) => champs.reduce((sum, c) => sum + c.ratings[key], 0) / champs.length;
+
+  const earlyTempo = Math.round(clamp(avg('earlyTempo') * 0.65 + avg('lanePriority') * 0.35, 30, 99));
+  const teamfight = Math.round(clamp(avg('teamfight') + Math.min(8, synergyScore * 1.4), 30, 99));
+  const scaling = Math.round(clamp(avg('scaling'), 30, 99));
+  const damageBalance = damageMix.balanceScore;
+  const objectiveControl = Math.round(clamp(avg('objectiveControl'), 30, 99));
+
+  return { earlyTempo, teamfight, scaling, damageBalance, objectiveControl };
+}
+
+function computeJungleObjectiveTempo(bluePicks, redPicks, blueRadar, redRadar, blueName, redName) {
+  const pickByRole = (picks, role) => {
+    const found = picks.find((p) => p.role === role);
+    return found ? CHAMPION_MAP[found.championId] : null;
+  };
+
+  const bTop = pickByRole(bluePicks, 'TOP');
+  const bJgl = pickByRole(bluePicks, 'JGL');
+  const bMid = pickByRole(bluePicks, 'MID');
+  const bBot = pickByRole(bluePicks, 'BOT');
+  const bSup = pickByRole(bluePicks, 'SUP');
+
+  const rTop = pickByRole(redPicks, 'TOP');
+  const rJgl = pickByRole(redPicks, 'JGL');
+  const rMid = pickByRole(redPicks, 'MID');
+  const rBot = pickByRole(redPicks, 'BOT');
+  const rSup = pickByRole(redPicks, 'SUP');
+
+  const avgLane = (list, key) => {
+    const valid = list.filter(Boolean);
+    if (!valid.length) return 50;
+    return Math.round(valid.reduce((s, c) => s + c.ratings[key], 0) / valid.length);
+  };
+
+  // Early Voidgrubs (06:00 - 12:00): Top + Jgl + Mid lane prio & early tempo
+  const bGrubs = Math.round(avgLane([bTop, bJgl, bMid], 'earlyTempo') * 0.6 + avgLane([bTop, bMid], 'lanePriority') * 0.4);
+  const rGrubs = Math.round(avgLane([rTop, rJgl, rMid], 'earlyTempo') * 0.6 + avgLane([rTop, rMid], 'lanePriority') * 0.4);
+
+  // Mid-game Atakhan & 3rd Dragon (18:00 - 24:00): Teamfight + Objective Control + Jgl/Sup
+  const bAtakhan = Math.round(blueRadar.teamfight * 0.55 + blueRadar.objectiveControl * 0.45);
+  const rAtakhan = Math.round(redRadar.teamfight * 0.55 + redRadar.objectiveControl * 0.45);
+
+  // Late Baron / Elder (28:00+): Scaling + Objective Control + Carry DPS
+  const bBaron = Math.round(blueRadar.scaling * 0.55 + blueRadar.objectiveControl * 0.3 + avgLane([bBot, bMid], 'scaling') * 0.15);
+  const rBaron = Math.round(redRadar.scaling * 0.55 + redRadar.objectiveControl * 0.3 + avgLane([rBot, rMid], 'scaling') * 0.15);
+
+  const leaderOf = (b, r) => (Math.abs(b - r) <= 2 ? 'EVEN' : b > r ? 'BLUE' : 'RED');
+
+  const gameplan = [];
+  if (bGrubs >= rGrubs + 3) {
+    gameplan.push(
+      `06:00 Voidgrubs: ${blueName} holds topside prio (${bGrubs} vs ${rGrubs}) — path ${bJgl ? bJgl.name : 'Jungle'} bot-to-top to stack 3-6 Grubs.`
+    );
+  } else if (rGrubs >= bGrubs + 3) {
+    gameplan.push(
+      `06:00 Voidgrubs: ${redName} leads early topside tempo (${rGrubs} vs ${bGrubs}) — trade cross-map first Dragon & protect weakside dives.`
+    );
+  } else {
+    gameplan.push(`06:00 Voidgrubs: Contested topside (${bGrubs} vs ${rGrubs}) — play around mid-wave prio and support first-move timers.`);
+  }
+
+  if (bAtakhan >= rAtakhan + 3) {
+    gameplan.push(
+      `20:00 Atakhan: ${blueName} commands mid-game pit fights (${bAtakhan} vs ${rAtakhan}) — force 5v5 setups on vision choke points.`
+    );
+  } else if (rAtakhan >= bAtakhan + 3) {
+    gameplan.push(
+      `20:00 Atakhan: ${redName} threatens 5v5 pit fights (${rAtakhan} vs ${bAtakhan}) — leverage sidelane tempo and pick windows before grouping.`
+    );
+  } else {
+    gameplan.push(`20:00 Atakhan: Knife-edge 5v5 contest (${bAtakhan} vs ${rAtakhan}) — secure river control 45s prior to spawn.`);
+  }
+
+  if (bBaron >= rBaron + 3) {
+    gameplan.push(
+      `28:00+ Baron/Elder: ${blueName} wins late-game insurance (${bBaron} vs ${rBaron}) — avoid forced early coinflips and scale to 3-item spikes.`
+    );
+  } else if (rBaron >= bBaron + 3) {
+    gameplan.push(
+      `28:00+ Baron/Elder: ${redName} outscales late (${rBaron} vs ${bBaron}) — accelerate tower plates and close before 30 minutes.`
+    );
+  } else {
+    gameplan.push(`28:00+ Baron/Elder: Even late scaling (${bBaron} vs ${rBaron}) — execution around carry flashes decides the series.`);
+  }
+
+  return {
+    earlyGrubs: { blue: bGrubs, red: rGrubs, leader: leaderOf(bGrubs, rGrubs), window: '06:00–14:00' },
+    midAtakhan: { blue: bAtakhan, red: rAtakhan, leader: leaderOf(bAtakhan, rAtakhan), window: '18:00–25:00' },
+    lateBaron: { blue: bBaron, red: rBaron, leader: leaderOf(bBaron, rBaron), window: '28:00+' },
+    gameplan,
+    blueJungleName: bJgl?.name || 'Unpicked',
+    redJungleName: rJgl?.name || 'Unpicked',
+    blueSupportName: bSup?.name || 'Unpicked',
+    redSupportName: rSup?.name || 'Unpicked'
+  };
+}
+
+/**
+ * Full real-time draft analytics evaluation.
+ */
+function evaluateDraft(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const game = seriesState.games[gameIndex];
+  const bluePicks = assignBestRoles(game.bluePicks || []);
+  const redPicks = assignBestRoles(game.redPicks || []);
+  const lockedMap = getFearlessLockedMap(seriesState, gameIndex);
+  const { roleDepth, pinchAlerts } = computeRoleDepthAndPinch(seriesState, gameIndex);
+
+  // 1. Base meta strength over replacement (normalized so unequal pick counts mid-draft never inflate win prob)
+  const sumStrength = (picks) =>
+    picks.reduce((acc, p) => {
+      const c = CHAMPION_MAP[p.championId];
+      if (!c) return acc;
+      return acc + (TIER_POWER[c.tier] - 1.1) * 0.85 + (c.baseWinRate - 51.2) * 1.15;
+    }, 0);
+
+  const metaStrengthDelta = round1(sumStrength(bluePicks) - sumStrength(redPicks));
+
+  // 2. Pairwise + archetype synergies
+  const blueSyn = evaluateTeamSynergies(bluePicks);
+  const redSyn = evaluateTeamSynergies(redPicks);
+  const synergyDelta = round1((blueSyn.totalScore - redSyn.totalScore) * 1.15);
+
+  // 3. Lane & global counters
+  const counters = evaluateCounters(bluePicks, redPicks);
+  const counterDelta = round1(counters.blueNet * 1.1);
+
+  // 4. Damage profile balance
+  const blueDamage = computeDamageMix(bluePicks);
+  const redDamage = computeDamageMix(redPicks);
+  const damageMixDelta = round1(blueDamage.penalty - redDamage.penalty);
+
+  // 5. Composition shape (frontline + engage integrity)
+  const blueShape = evaluateCompShape(bluePicks);
+  const redShape = evaluateCompShape(redPicks);
+  const compShapeDelta = round1(blueShape.score - redShape.score);
+
+  // 6. 5-Axis Composition Radar & Objective Tempo
+  const blueRadar = computeRadar(bluePicks, blueDamage, blueSyn.totalScore);
+  const redRadar = computeRadar(redPicks, redDamage, redSyn.totalScore);
+  const objectiveTempoDelta = round1(
+    ((blueRadar.objectiveControl - redRadar.objectiveControl) * 0.08 +
+      (blueRadar.earlyTempo - redRadar.earlyTempo) * 0.05) *
+      Math.min(1, (bluePicks.length + redPicks.length) / 6)
+  );
+
+  // 7. Fearless Pool Pinch Leverage (having already secured a severely pinched role while opponent has not!)
+  let fearlessPinchDelta = 0;
+  for (const role of ROLES) {
+    const rd = roleDepth[role];
+    if (rd.severity === 'CRITICAL') {
+      if (!rd.blueNeedsRole && rd.redNeedsRole) fearlessPinchDelta += 1.4;
+      else if (rd.blueNeedsRole && !rd.redNeedsRole) fearlessPinchDelta -= 1.4;
+    } else if (rd.severity === 'HIGH') {
+      if (!rd.blueNeedsRole && rd.redNeedsRole) fearlessPinchDelta += 0.8;
+      else if (rd.blueNeedsRole && !rd.redNeedsRole) fearlessPinchDelta -= 0.8;
+    }
+  }
+  fearlessPinchDelta = round1(fearlessPinchDelta);
+
+  // 8. Slight competitive Blue Side first-pick/map-side baseline (+1.2%)
+  const sideAdvantage = 1.2;
+
+  const rawScore =
+    sideAdvantage +
+    metaStrengthDelta +
+    synergyDelta +
+    counterDelta +
+    damageMixDelta +
+    compShapeDelta +
+    objectiveTempoDelta +
+    fearlessPinchDelta;
+
+  // Smooth logistic mapping into strictly bounded [5, 95] win probability
+  const prob = 100 / (1 + Math.exp(-rawScore / 10.5));
+  const blueWinProb = round1(clamp(prob, 5.0, 95.0));
+  const redWinProb = round1(100 - blueWinProb);
+
+  // Organize Fearless locked champions by game
+  const lockedByGame = {};
+  for (const entry of lockedMap.values()) {
+    const key = `G${entry.lockedInGame}`;
+    if (!lockedByGame[key]) lockedByGame[key] = [];
+    lockedByGame[key].push(entry);
+  }
+
+  const jungleTempo = computeJungleObjectiveTempo(
+    bluePicks,
+    redPicks,
+    blueRadar,
+    redRadar,
+    seriesState.blueTeamName,
+    seriesState.redTeamName
+  );
+
+  return {
+    gameNumber: game.gameNumber,
+    seriesScore: getSeriesScore(seriesState),
+    turn: getCurrentTurn(game),
+    blueWinProb,
+    redWinProb,
+    winProbBreakdown: {
+      sideAdvantage,
+      metaStrengthDelta,
+      synergyDelta,
+      counterDelta,
+      damageMixDelta,
+      compShapeDelta,
+      objectiveTempoDelta,
+      fearlessPinchDelta
+    },
+    bluePicks,
+    redPicks,
+    blueBans: [...game.blueBans],
+    redBans: [...game.redBans],
+    blueRadar,
+    redRadar,
+    blueDamage,
+    redDamage,
+    blueCompTags: blueShape.tags,
+    redCompTags: redShape.tags,
+    blueCompIssues: blueShape.issues,
+    redCompIssues: redShape.issues,
+    synergyLinks: {
+      blue: blueSyn.links,
+      red: redSyn.links
+    },
+    counterMatchups: counters.matchups,
+    jungleTempo,
+    fearlessSummary: {
+      mode: seriesState.fearlessMode,
+      lockedCount: lockedMap.size,
+      totalPool: CHAMPIONS.length,
+      remainingPool: CHAMPIONS.length - lockedMap.size,
+      lockedEntries: Array.from(lockedMap.values()),
+      lockedByGame,
+      roleDepth,
+      pinchAlerts
+    }
+  };
+}
+
+/**
+ * Top-K deterministic AI Pick / Ban Recommender.
+ * Explains exact win-probability delta, synergy gain, counter leverage, damage-mix fix,
+ * and 2026 Fearless Draft cross-game pinch-ban pressure.
+ */
+function recommendNextActions(seriesState, options = {}) {
+  const gameIndex = options.gameIndex ?? seriesState.currentGameIndex;
+  const topK = options.topK ?? 3;
+  const game = seriesState.games[gameIndex];
+  const turn = getCurrentTurn(game);
+
+  const side = options.side || turn.side;
+  const action = options.action || turn.action;
+
+  if (!side || !action) {
+    return {
+      side: null,
+      action: null,
+      isComplete: true,
+      recommendations: []
+    };
+  }
+
+  const baseEval = evaluateDraft(seriesState, gameIndex);
+  const usedInGame = getUsedInGameSet(game);
+  const openRolesForSide = new Set(getOpenRoles(side === 'blue' ? game.bluePicks : game.redPicks));
+  const oppSide = side === 'blue' ? 'red' : 'blue';
+  const openRolesForOpp = new Set(getOpenRoles(oppSide === 'blue' ? game.bluePicks : game.redPicks));
+
+  const candidates = CHAMPIONS.filter((c) => {
+    if (usedInGame.has(c.id)) return false;
+    if (isChampionLockedForSide(seriesState, c.id, side, gameIndex)) return false;
+    return true;
+  });
+
+  const scored = [];
+
+  if (action === 'pick') {
+    for (const champ of candidates) {
+      // Must fit an open role for this team (either primary or flex)
+      const fitsPrimary = openRolesForSide.has(champ.primaryRole);
+      const matchingFlexRole = champ.roles.find((r) => openRolesForSide.has(r));
+      if (!fitsPrimary && !matchingFlexRole) continue;
+
+      const targetRole = fitsPrimary ? champ.primaryRole : matchingFlexRole;
+      const simState = applyDraftAction(seriesState, champ.id, {
+        gameIndex,
+        side,
+        action: 'pick',
+        role: targetRole
+      });
+      const simEval = evaluateDraft(simState, gameIndex);
+
+      const baseSideProb = side === 'blue' ? baseEval.blueWinProb : baseEval.redWinProb;
+      const simSideProb = side === 'blue' ? simEval.blueWinProb : simEval.redWinProb;
+      const winProbDelta = round1(simSideProb - baseSideProb);
+
+      const synDelta = round1(
+        (side === 'blue' ? 1 : -1) * (simEval.winProbBreakdown.synergyDelta - baseEval.winProbBreakdown.synergyDelta)
+      );
+      const cntDelta = round1(
+        (side === 'blue' ? 1 : -1) * (simEval.winProbBreakdown.counterDelta - baseEval.winProbBreakdown.counterDelta)
+      );
+      const dmgDelta = round1(
+        (side === 'blue' ? 1 : -1) * (simEval.winProbBreakdown.damageMixDelta - baseEval.winProbBreakdown.damageMixDelta)
+      );
+
+      // Fearless denial bonus: securing an S/S+ pick in a pinched role that the opponent ALSO needs!
+      const roleInfo = baseEval.fearlessSummary.roleDepth[targetRole];
+      let fearlessPinchValue = 0;
+      if (roleInfo && openRolesForOpp.has(targetRole) && (champ.tier === 'S+' || champ.tier === 'S')) {
+        if (roleInfo.severity === 'CRITICAL') fearlessPinchValue = 2.8;
+        else if (roleInfo.severity === 'HIGH') fearlessPinchValue = 1.6;
+        else if (roleInfo.severity === 'WATCH' && gameIndex >= 1) fearlessPinchValue = 0.7;
+      }
+
+      const flexBonus = champ.roles.length > 1 && game.history.length < 12 ? 0.55 : 0;
+      const primaryBonus = fitsPrimary ? 0.45 : 0;
+      const compositeScore = round1(
+        winProbDelta * 1.45 + fearlessPinchValue + flexBonus + primaryBonus + TIER_POWER[champ.tier] * 0.3
+      );
+
+      const tags = [];
+      tags.push(`${winProbDelta >= 0 ? '+' : ''}${winProbDelta.toFixed(1)}% Win Prob`);
+      if (synDelta >= 0.8) tags.push(`Synergy +${synDelta.toFixed(1)}`);
+      if (cntDelta >= 0.8) tags.push(`Counter +${cntDelta.toFixed(1)}`);
+      if (dmgDelta >= 0.8) {
+        tags.push(champ.damageProfile.ap >= 0.6 ? 'Fixes AP Deficit' : 'Fixes AD Mix');
+      }
+      if (fearlessPinchValue >= 1.5) {
+        tags.push(`Fearless Steal (${roleInfo.availablePriorityCount} S-tier ${targetRole} left)`);
+      } else if (champ.roles.length > 1 && game.history.length < 12) {
+        tags.push(`Flex ${champ.roles.join('/')}`);
+      }
+
+      // Build human coach rationale
+      const simTeamLinks = side === 'blue' ? simEval.synergyLinks.blue : simEval.synergyLinks.red;
+      const topLink = simTeamLinks.find((l) => l.pair.includes(champ.id));
+      const topCounter = simEval.counterMatchups.find(
+        (m) => m.favoredSide === side && m.winnerId === champ.id
+      );
+
+      const parts = [];
+      if (topLink) parts.push(`${topLink.names}: ${topLink.reason}`);
+      if (topCounter) parts.push(`Counters ${topCounter.loserName}: ${topCounter.reason}`);
+      if (fearlessPinchValue >= 1.5) {
+        parts.push(
+          `Fearless pinch priority — locks out one of only ${roleInfo.availablePriorityCount} remaining S/S+ ${targetRole} picks.`
+        );
+      }
+      if (!parts.length) {
+        parts.push(
+          `Tier ${champ.tier} ${ROLE_LABELS[targetRole]} anchor (${champ.baseWinRate}% WR) boosting team ${
+            champ.ratings.teamfight >= 88 ? '5v5 teamfight' : 'early objective tempo'
+          }.`
+        );
+      }
+
+      scored.push({
+        championId: champ.id,
+        championName: champ.name,
+        role: targetRole,
+        action: 'pick',
+        side,
+        tier: champ.tier,
+        compositeScore,
+        winProbDelta,
+        synergyDelta: synDelta,
+        counterDelta: cntDelta,
+        damageMixDelta: dmgDelta,
+        fearlessPinchValue: round1(fearlessPinchValue),
+        tags: tags.slice(0, 4),
+        rationale: parts.slice(0, 2).join(' • ')
+      });
+    }
+  } else {
+    // BAN recommendation: rank enemy threats by how much opponent gains if they pick it
+    // + Fearless Pinch-Ban Starvation Bonus when starving an open opponent role!
+    for (const champ of candidates) {
+      const oppMatchingRole = openRolesForOpp.has(champ.primaryRole)
+        ? champ.primaryRole
+        : champ.roles.find((r) => openRolesForOpp.has(r));
+      if (!oppMatchingRole) continue;
+
+      const simOppPick = applyDraftAction(seriesState, champ.id, {
+        gameIndex,
+        side: oppSide,
+        action: 'pick',
+        role: oppMatchingRole
+      });
+      const simEval = evaluateDraft(simOppPick, gameIndex);
+
+      const baseOppProb = oppSide === 'blue' ? baseEval.blueWinProb : baseEval.redWinProb;
+      const simOppProb = oppSide === 'blue' ? simEval.blueWinProb : simEval.redWinProb;
+      const threatWinProb = round1(simOppProb - baseOppProb);
+
+      const counterThreat = round1(
+        (oppSide === 'blue' ? 1 : -1) *
+          (simEval.winProbBreakdown.counterDelta - baseEval.winProbBreakdown.counterDelta)
+      );
+      const synergyThreat = round1(
+        (oppSide === 'blue' ? 1 : -1) *
+          (simEval.winProbBreakdown.synergyDelta - baseEval.winProbBreakdown.synergyDelta)
+      );
+
+      // Fearless Pinch-Ban Bonus: HUGE value if WE already filled this role, OPPONENT has NOT,
+      // and banning this S/S+ champion pushes their remaining pool into starvation!
+      const roleInfo = baseEval.fearlessSummary.roleDepth[oppMatchingRole];
+      let pinchBonus = 0;
+      const weAlreadyFilled = !openRolesForSide.has(oppMatchingRole);
+      if (roleInfo && (champ.tier === 'S+' || champ.tier === 'S')) {
+        if (weAlreadyFilled && roleInfo.availablePriorityCount <= 3) {
+          pinchBonus = 5.4;
+        } else if (weAlreadyFilled && roleInfo.availablePriorityCount <= 5) {
+          pinchBonus = 2.8;
+        } else if (roleInfo.severity === 'CRITICAL') {
+          pinchBonus = 1.9;
+        } else if (roleInfo.severity === 'HIGH') {
+          pinchBonus = 1.0;
+        }
+      }
+
+      const compositeScore = round1(
+        threatWinProb * 1.45 + pinchBonus + TIER_POWER[champ.tier] * 0.45 + (champ.proPresence - 65) * 0.03
+      );
+
+      const tags = [];
+      if (pinchBonus >= 2.0) {
+        tags.push(`FEARLESS PINCH BAN (${oppMatchingRole}: ${roleInfo.availablePriorityCount} S-tier left)`);
+      }
+      if (threatWinProb > 0.1) {
+        tags.push(`Denies +${threatWinProb.toFixed(1)}% Enemy Win Prob`);
+      } else {
+        tags.push(`Denies ${champ.tier} Role Comfort`);
+      }
+      if (counterThreat >= 0.9) tags.push(`Blocks Counter Threat`);
+      if (synergyThreat >= 0.9) tags.push(`Breaks Enemy Combo`);
+      if (tags.length < 3) tags.push(`${champ.tier} Priority (${champ.proPresence}% Pres.)`);
+
+      const topThreatCounter = simEval.counterMatchups.find(
+        (m) => m.favoredSide === oppSide && m.winnerId === champ.id
+      );
+      const oppLinks = oppSide === 'blue' ? simEval.synergyLinks.blue : simEval.synergyLinks.red;
+      const topThreatLink = oppLinks.find((l) => l.pair.includes(champ.id));
+
+      const parts = [];
+      if (pinchBonus >= 2.0) {
+        parts.push(
+          `Fearless Pool Pinch: ${
+            side === 'blue' ? seriesState.blueTeamName : seriesState.redTeamName
+          } already locked ${oppMatchingRole}, while opponent has only ${roleInfo.availablePriorityCount} S/S+ options left.`
+        );
+      }
+      if (topThreatCounter) {
+        parts.push(`Prevents counter into ${topThreatCounter.loserName} (${topThreatCounter.reason}).`);
+      } else if (topThreatLink) {
+        parts.push(`Breaks opponent ${topThreatLink.names} combo (${topThreatLink.reason}).`);
+      } else if (!parts.length) {
+        parts.push(`High-presence Tier ${champ.tier} ${ROLE_LABELS[oppMatchingRole]} threat (${champ.proPresence}% pro presence).`);
+      }
+
+      scored.push({
+        championId: champ.id,
+        championName: champ.name,
+        role: oppMatchingRole,
+        action: 'ban',
+        side,
+        tier: champ.tier,
+        compositeScore,
+        winProbDelta: round1(threatWinProb),
+        synergyDelta: synergyThreat,
+        counterDelta: counterThreat,
+        damageMixDelta: 0,
+        fearlessPinchValue: round1(pinchBonus),
+        tags: tags.slice(0, 4),
+        rationale: parts.slice(0, 2).join(' ')
+      });
+    }
+  }
+
+  // Deterministic tie-breaking by compositeScore desc, then championId asc
+  scored.sort((a, b) => (b.compositeScore - a.compositeScore) || a.championId.localeCompare(b.championId));
+
+  return {
+    side,
+    action,
+    isComplete: false,
+    turnLabel: turn.label,
+    recommendations: scored.slice(0, topK).map((rec, idx) => ({
+      rank: idx + 1,
+      ...rec
+    }))
+  };
+}
+
+/**
+ * Helper to build preset series cleanly through validated actions.
+ */
+function buildPresetSeries({ seriesName, blueTeamName, redTeamName, completedGames, currentGameActions }) {
+  let state = createSeriesState({ seriesName, blueTeamName, redTeamName, fearlessMode: 'hard' });
+
+  for (let g = 0; g < completedGames.length; g += 1) {
+    const cg = completedGames[g];
+    const game = state.games[g];
+    game.blueBans = [...(cg.blueBans || [])];
+    game.redBans = [...(cg.redBans || [])];
+    game.bluePicks = assignBestRoles(cg.bluePicks);
+    game.redPicks = assignBestRoles(cg.redPicks);
+    game.winner = cg.winner;
+    // Populate minimal history marker
+    game.history = [
+      ...game.blueBans.map((id, i) => ({ stepIndex: i, side: 'blue', action: 'ban', championId: id })),
+      ...game.redBans.map((id, i) => ({ stepIndex: i, side: 'red', action: 'ban', championId: id })),
+      ...game.bluePicks.map((p, i) => ({ stepIndex: i + 10, side: 'blue', action: 'pick', championId: p.championId, role: p.role })),
+      ...game.redPicks.map((p, i) => ({ stepIndex: i + 15, side: 'red', action: 'pick', championId: p.championId, role: p.role }))
+    ];
+  }
+
+  state.currentGameIndex = completedGames.length;
+
+  for (const champId of currentGameActions || []) {
+    state = applyDraftAction(state, champId);
+  }
+  return state;
+}
+
+const PRESET_DEFINITIONS = {
+  game3_fearless_pinch: {
+    id: 'game3_fearless_pinch',
+    name: 'Bo5 Game 3 — Fearless Pinch Scenario (20 Locked)',
+    shortName: 'Bo5 Game 3 Fearless',
+    description:
+      'Series tied 1-1! 20 S-tier champions are Fearless Locked from Games 1 & 2. Entering Phase 2 Ban 4 on Cloud9 Blue Side with Bot & Jungle pools critically pinched.'
+  },
+  game4_match_point: {
+    id: 'game4_match_point',
+    name: 'Bo5 Game 4 — Match Point Pinch (30 Locked)',
+    shortName: 'Game 4 Match Point',
+    description:
+      'Cloud9 leads 2-1 with 30 champions locked out across Games 1–3! Deep pocket-pick draft with severe cross-role pool exhaustion.'
+  },
+  game1_fresh: {
+    id: 'game1_fresh',
+    name: 'Bo5 Game 1 — Fresh Series Start',
+    shortName: 'Game 1 Fresh',
+    description: 'Clean Bo5 Game 1 starting at Phase 1 Blue Ban 1 with all 48 competitive meta champions unlocked.'
+  }
+};
+
+function createPresetSeries(presetId = 'game3_fearless_pinch') {
+  if (presetId === 'game1_fresh') {
+    return createSeriesState({
+      seriesName: 'Cloud9 vs Rival — Bo5 Game 1 (2026 Hard Fearless)',
+      blueTeamName: 'Cloud9',
+      redTeamName: 'Gen.G / Rival'
+    });
+  }
+
+  const game1 = {
+    winner: 'blue',
+    blueBans: ['aurora', 'yone', 'poppy', 'bard', 'gwen'],
+    redBans: ['nocturne', 'taliyah', 'alistar', 'jinx', 'jax'],
+    bluePicks: ['ksante', 'skarner', 'orianna', 'kalista', 'renata'],
+    redPicks: ['rumble', 'vi', 'azir', 'varus', 'rell']
+  };
+
+  const game2 = {
+    winner: 'red',
+    blueBans: ['nocturne', 'aurora', 'yone', 'gwen', 'poppy'],
+    redBans: ['corki', 'taliyah', 'leona', 'braum', 'leesin'],
+    bluePicks: ['ambessa', 'sejuani', 'aurora', 'kaisa', 'nautilus'],
+    redPicks: ['gnar', 'maokai', 'ahri', 'xayah', 'rakan']
+  };
+
+  if (presetId === 'game3_fearless_pinch') {
+    // Game 3 live at Turn 14/20 (Blue Ban 4):
+    // 20 champions locked from Games 1 & 2 (all 4 top-tier ADCs & 4 S+ Junglers gone!)
+    // Phase 1 Bans (6): B1 yone, R1 taliyah, B2 poppy, R2 bard, B3 gwen, R3 leesin
+    // Phase 1 Picks (6):
+    //   B1: nocturne (JGL)
+    //   R1: xinzhao (JGL), R2: alistar (SUP)
+    //   B2: ashe (BOT), B3: braum (SUP)  <-- C9 already locked BOT & SUP, Rival still needs TOP & BOT!
+    //   R3: sylas (MID)
+    // Phase 2 Ban 4 (R4): renekton
+    // Next turn is Turn 14 (stepIndex 13): BLUE BAN 4 — C9 can PINCH-BAN opponent's last S-tier ADCs (Jhin / Ezreal / Corki)!
+    return buildPresetSeries({
+      seriesName: 'Cloud9 vs Rival — 2026 Hard Fearless Bo5 (Tied 1-1)',
+      blueTeamName: 'Cloud9',
+      redTeamName: 'Gen.G / Rival',
+      completedGames: [game1, game2],
+      currentGameActions: [
+        'yone', 'taliyah', 'poppy', 'bard', 'gwen', 'leesin',
+        'nocturne', 'xinzhao', 'alistar', 'ashe', 'braum', 'sylas',
+        'renekton'
+      ]
+    });
+  }
+
+  if (presetId === 'game4_match_point') {
+    const game3 = {
+      winner: 'blue',
+      blueBans: ['yone', 'poppy', 'gwen', 'ezreal', 'jhin'],
+      redBans: ['taliyah', 'syndra', 'leesin', 'renekton', 'ornn'],
+      bluePicks: ['jax', 'nocturne', 'corki', 'ashe', 'braum'],
+      redPicks: ['gragas', 'xinzhao', 'sylas', 'ziggs', 'alistar']
+    };
+    // Game 4 starts with 30/48 champions Fearless Locked!
+    // Put 4 Phase-1 Bans + 2 Phase-1 Picks on the board so the radar & pinch alerts light up immediately
+    return buildPresetSeries({
+      seriesName: 'Cloud9 vs Rival — Game 4 Match Point (C9 Leads 2-1)',
+      blueTeamName: 'Cloud9',
+      redTeamName: 'Gen.G / Rival',
+      completedGames: [game1, game2, game3],
+      currentGameActions: ['yone', 'taliyah', 'poppy', 'gwen', 'leesin', 'syndra', 'viego', 'leona']
+    });
+  }
+
+  return createPresetSeries('game3_fearless_pinch');
+}
+
+/**
+ * Generates structured JSON Pro Coach Scouting Brief.
+ */
+function exportScoutingBriefJson(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const evaluation = evaluateDraft(seriesState, gameIndex);
+  const recommendations = recommendNextActions(seriesState, { gameIndex, topK: 3 });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    tool: 'C9 Fearless Draft AI Coach v1.0.0',
+    series: {
+      name: seriesState.seriesName,
+      blueTeam: seriesState.blueTeamName,
+      redTeam: seriesState.redTeamName,
+      fearlessMode: seriesState.fearlessMode,
+      score: evaluation.seriesScore,
+      activeGame: evaluation.gameNumber
+    },
+    winProbability: {
+      blue: evaluation.blueWinProb,
+      red: evaluation.redWinProb,
+      breakdown: evaluation.winProbBreakdown
+    },
+    draftBoard: {
+      blueBans: evaluation.blueBans.map((id) => CHAMPION_MAP[id]?.name || id),
+      redBans: evaluation.redBans.map((id) => CHAMPION_MAP[id]?.name || id),
+      bluePicks: evaluation.bluePicks.map((p) => ({ role: p.role, champion: CHAMPION_MAP[p.championId]?.name || p.championId })),
+      redPicks: evaluation.redPicks.map((p) => ({ role: p.role, champion: CHAMPION_MAP[p.championId]?.name || p.championId }))
+    },
+    compositionRadar: {
+      blue: evaluation.blueRadar,
+      red: evaluation.redRadar
+    },
+    damageProfiles: {
+      blue: evaluation.blueDamage,
+      red: evaluation.redDamage
+    },
+    fearlessPool: {
+      lockedCount: evaluation.fearlessSummary.lockedCount,
+      remainingPool: evaluation.fearlessSummary.remainingPool,
+      pinchAlerts: evaluation.fearlessSummary.pinchAlerts
+    },
+    jungleObjectiveTempo: evaluation.jungleTempo,
+    keySynergies: evaluation.synergyLinks,
+    counterMatchups: evaluation.counterMatchups.slice(0, 6),
+    nextTurnRecommendations: recommendations
+  };
+}
+
+/**
+ * Generates clean Markdown Pro Coach Scouting Brief ready for team Discord/Notion/JetBrains docs.
+ */
+function exportScoutingBriefMarkdown(seriesState, gameIndex = seriesState.currentGameIndex) {
+  const brief = exportScoutingBriefJson(seriesState, gameIndex);
+  const evalData = evaluateDraft(seriesState, gameIndex);
+
+  const fmtPicks = (picks) =>
+    picks.length
+      ? picks.map((p) => `- **${p.role}**: ${p.champion}`).join('\n')
+      : '- *(No picks locked yet)*';
+
+  const fmtBans = (bans) => (bans.length ? bans.join(', ') : '*(None)*');
+
+  const lines = [
+    `# Cloud9 Fearless Draft AI — Pro Coach Scouting Brief`,
+    ``,
+    `**Series:** ${brief.series.name} | **Score:** ${brief.series.blueTeam} ${brief.series.score.blue} – ${brief.series.score.red} ${brief.series.redTeam} | **Active:** Game ${brief.series.activeGame} (${brief.series.fearlessMode.toUpperCase()} FEARLESS)`,
+    `**Fearless Lockouts:** ${brief.fearlessPool.lockedCount} / ${CHAMPIONS.length} meta champions permanently locked (${brief.fearlessPool.remainingPool} remaining)`,
+    ``,
+    `## 1. Live Win Probability & Factor Telemetry`,
+    `- **${brief.series.blueTeam} (Blue Side):** **${brief.winProbability.blue.toFixed(1)}%**`,
+    `- **${brief.series.redTeam} (Red Side):** **${brief.winProbability.red.toFixed(1)}%**`,
+    `- **Drivers (Blue Delta):** Side ${brief.winProbability.breakdown.sideAdvantage >= 0 ? '+' : ''}${brief.winProbability.breakdown.sideAdvantage} | Meta ${brief.winProbability.breakdown.metaStrengthDelta >= 0 ? '+' : ''}${brief.winProbability.breakdown.metaStrengthDelta} | Synergy ${brief.winProbability.breakdown.synergyDelta >= 0 ? '+' : ''}${brief.winProbability.breakdown.synergyDelta} | Counters ${brief.winProbability.breakdown.counterDelta >= 0 ? '+' : ''}${brief.winProbability.breakdown.counterDelta} | Damage Mix ${brief.winProbability.breakdown.damageMixDelta >= 0 ? '+' : ''}${brief.winProbability.breakdown.damageMixDelta} | Fearless Pinch ${brief.winProbability.breakdown.fearlessPinchDelta >= 0 ? '+' : ''}${brief.winProbability.breakdown.fearlessPinchDelta}`,
+    ``,
+    `## 2. Game ${brief.series.activeGame} Draft Board`,
+    `### ${brief.series.blueTeam} (Blue Side) — ${evalData.blueCompTags.join(' / ')}`,
+    `- **Bans:** ${fmtBans(brief.draftBoard.blueBans)}`,
+    fmtPicks(brief.draftBoard.bluePicks),
+    `- **Damage Split:** ${brief.damageProfiles.blue.adPct}% AD / ${brief.damageProfiles.blue.apPct}% AP / ${brief.damageProfiles.blue.truePct}% True (*${brief.damageProfiles.blue.verdict}*)`,
+    ``,
+    `### ${brief.series.redTeam} (Red Side) — ${evalData.redCompTags.join(' / ')}`,
+    `- **Bans:** ${fmtBans(brief.draftBoard.redBans)}`,
+    fmtPicks(brief.draftBoard.redPicks),
+    `- **Damage Split:** ${brief.damageProfiles.red.adPct}% AD / ${brief.damageProfiles.red.apPct}% AP / ${brief.damageProfiles.red.truePct}% True (*${brief.damageProfiles.red.verdict}*)`,
+    ``,
+    `## 3. 5-Axis Composition Radar Comparison`,
+    `| Axis | ${brief.series.blueTeam} (Blue) | ${brief.series.redTeam} (Red) | Edge |`,
+    `|---|---:|---:|---|`,
+    `| Early Tempo | ${brief.compositionRadar.blue.earlyTempo} | ${brief.compositionRadar.red.earlyTempo} | ${brief.compositionRadar.blue.earlyTempo >= brief.compositionRadar.red.earlyTempo ? brief.series.blueTeam : brief.series.redTeam} |`,
+    `| Teamfight | ${brief.compositionRadar.blue.teamfight} | ${brief.compositionRadar.red.teamfight} | ${brief.compositionRadar.blue.teamfight >= brief.compositionRadar.red.teamfight ? brief.series.blueTeam : brief.series.redTeam} |`,
+    `| Scaling | ${brief.compositionRadar.blue.scaling} | ${brief.compositionRadar.red.scaling} | ${brief.compositionRadar.blue.scaling >= brief.compositionRadar.red.scaling ? brief.series.blueTeam : brief.series.redTeam} |`,
+    `| Damage Balance | ${brief.compositionRadar.blue.damageBalance} | ${brief.compositionRadar.red.damageBalance} | ${brief.compositionRadar.blue.damageBalance >= brief.compositionRadar.red.damageBalance ? brief.series.blueTeam : brief.series.redTeam} |`,
+    `| Objective Control | ${brief.compositionRadar.blue.objectiveControl} | ${brief.compositionRadar.red.objectiveControl} | ${brief.compositionRadar.blue.objectiveControl >= brief.compositionRadar.red.objectiveControl ? brief.series.blueTeam : brief.series.redTeam} |`,
+    ``,
+    `## 4. Fearless Draft Role Pinch Alerts`,
+    ...(brief.fearlessPool.pinchAlerts.length
+      ? brief.fearlessPool.pinchAlerts.map((a) => `- **[${a.severity}] ${a.message}**`)
+      : ['- No critical role pinch alerts yet (healthy pool depth across all 5 roles).']),
+    ``,
+    `## 5. Jungle & Objective Tempo Gameplan`,
+    ...brief.jungleObjectiveTempo.gameplan.map((line) => `- ${line}`),
+    ``,
+    `## 6. Top-3 AI Coaching Recommendations (${brief.nextTurnRecommendations.isComplete ? 'Draft Complete' : brief.nextTurnRecommendations.turnLabel})`,
+    ...(brief.nextTurnRecommendations.recommendations.length
+      ? brief.nextTurnRecommendations.recommendations.map(
+          (r) =>
+            `${r.rank}. **${r.action.toUpperCase()} ${r.championName} (${r.role}, Tier ${r.tier})** — \`${r.tags.join(' | ')}\`\n   - ${r.rationale}`
+        )
+      : ['- Draft complete — lock game result and advance to next Fearless Bo5 game to carry over all 10 champions into the global lockout pool.'])
+  ];
+
+  return lines.join('\n');
+}
+
+      return {
+        ROLES,
+        ROLE_LABELS,
+        DRAFT_SEQUENCE,
+        CHAMPIONS,
+        CHAMPION_MAP,
+        PRESET_DEFINITIONS,
+        getChampion,
+        createEmptyGame,
+        createSeriesState,
+        cloneSeriesState,
+        getFearlessLockedMap,
+        isChampionLockedForSide,
+        getUsedInGameSet,
+        getCurrentTurn,
+        assignBestRoles,
+        getOpenRoles,
+        applyDraftAction,
+        undoLastAction,
+        advanceToNextGame,
+        getSeriesScore,
+        computeRoleDepthAndPinch,
+        evaluateDraft,
+        recommendNextActions,
+        createPresetSeries,
+        exportScoutingBriefJson,
+        exportScoutingBriefMarkdown
+      };
+    })();
+  </script>
+
+  <script type="module">
+    async function loadEngine() {
+      if (window.__C9_DRAFT_ENGINE__) return window.__C9_DRAFT_ENGINE__;
+      return await import('/engine/draft_engine.mjs');
+    }
+
+    const Engine = await loadEngine();
+
+    let seriesState = Engine.createPresetSeries('game3_fearless_pinch');
+    let activeRoleFilter = 'ALL';
+    let searchQuery = '';
+    let availableOnly = false;
+    let briefTab = 'visual';
+
+    // Expose safe debug hooks for automated verification / demo scripting
+    window.__C9_STUDIO__ = {
+      getState: () => seriesState,
+      loadPreset: (id) => {
+        seriesState = Engine.createPresetSeries(id);
+        renderAll();
+      },
+      draftChampion: (id) => handleChampionClick(id),
+      autoDraftTop1: () => handleAutoStep(),
+      openBrief: () => openBriefModal(),
+      closeBrief: () => closeBriefModal(),
+      advanceNextGame: () => handleAdvanceNextGame()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function fmtDelta(val) {
+      const n = Number(val) || 0;
+      return `${n >= 0 ? '+' : ''}${n.toFixed(1)}`;
+    }
+
+    function renderRadarSvg(blueRadar, redRadar) {
+      const axes = [
+        { key: 'earlyTempo', label: 'EARLY' },
+        { key: 'teamfight', label: 'FIGHT' },
+        { key: 'scaling', label: 'SCALE' },
+        { key: 'damageBalance', label: 'DMG' },
+        { key: 'objectiveControl', label: 'OBJ' }
+      ];
+      const cx = 62;
+      const cy = 62;
+      const maxR = 43;
+      const rings = [0.33, 0.66, 1.0];
+
+      const pt = (idx, frac) => {
+        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / axes.length;
+        return [cx + Math.cos(angle) * maxR * frac, cy + Math.sin(angle) * maxR * frac];
+      };
+
+      const polyStr = (radar) =>
+        axes
+          .map((a, i) => {
+            const [x, y] = pt(i, Math.max(0.15, (radar[a.key] || 50) / 100));
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+
+      const gridPolys = rings
+        .map((r) => {
+          const pts = axes.map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+          return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1" />`;
+        })
+        .join('');
+
+      const spokes = axes
+        .map((a, i) => {
+          const [x2, y2] = pt(i, 1.0);
+          const [lx, ly] = pt(i, 1.24);
+          return `
+            <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1" />
+            <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-size="8.2" font-weight="800" font-family="SF Mono, monospace">${a.label}</text>
+          `;
+        })
+        .join('');
+
+      const blueDots = axes
+        .map((a, i) => {
+          const [x, y] = pt(i, Math.max(0.15, (blueRadar[a.key] || 50) / 100));
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="#38D4FF" stroke="#050912" stroke-width="1" />`;
+        })
+        .join('');
+
+      const redDots = axes
+        .map((a, i) => {
+          const [x, y] = pt(i, Math.max(0.15, (redRadar[a.key] || 50) / 100));
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#FF6B85" stroke="#050912" stroke-width="1" />`;
+        })
+        .join('');
+
+      return `
+        <svg width="124" height="124" viewBox="0 0 124 124">
+          ${gridPolys}
+          ${spokes}
+          <polygon points="${polyStr(redRadar)}" fill="rgba(255,59,92,0.22)" stroke="#FF3B5C" stroke-width="1.8" />
+          <polygon points="${polyStr(blueRadar)}" fill="rgba(0,174,239,0.28)" stroke="#00AEEF" stroke-width="2" />
+          ${redDots}
+          ${blueDots}
+        </svg>
+      `;
+    }
+
+    function renderSideBans(containerId, bans, side, turn) {
+      const el = $(containerId);
+      let html = '';
+      for (let i = 0; i < 5; i += 1) {
+        const id = bans[i];
+        const champ = id ? Engine.getChampion(id) : null;
+        const isCurrent = !turn.isComplete && turn.action === 'ban' && turn.side === side && i === bans.length;
+        if (champ) {
+          html += `
+            <div class="ban-slot filled" title="Banned: ${champ.name}">
+              <div class="ban-mono">${champ.monogram}</div>
+              <div class="ban-name">${champ.name}</div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="ban-slot ${isCurrent ? 'active-turn' : ''}">
+              <div class="ban-empty">${isCurrent ? 'BAN...' : `B${i + 1}`}</div>
+            </div>
+          `;
+        }
+      }
+      el.innerHTML = html;
+    }
+
+    function renderSidePicks(containerId, assignedPicks, side, turn) {
+      const el = $(containerId);
+      const byRole = Object.fromEntries(assignedPicks.map((p) => [p.role, p]));
+      const openRoles = Engine.ROLES.filter((r) => !byRole[r]);
+      const highlightRole = !turn.isComplete && turn.action === 'pick' && turn.side === side ? openRoles[0] : null;
+
+      el.innerHTML = Engine.ROLES.map((role) => {
+        const pick = byRole[role];
+        const champ = pick ? Engine.getChampion(pick.championId) : null;
+        const isActive = role === highlightRole;
+
+        if (champ) {
+          const adW = Math.round(champ.damageProfile.ad * 100);
+          const apW = Math.round(champ.damageProfile.ap * 100);
+          const trW = Math.max(0, 100 - adW - apW);
+          return `
+            <div class="pick-slot filled">
+              <div class="champ-crest" style="background:linear-gradient(135deg, ${champ.accent}, #0B1325);">
+                ${champ.monogram}
+              </div>
+              <div class="pick-meta">
+                <div class="pick-top-row">
+                  <span class="pick-name">${champ.name}</span>
+                  <span class="role-pill">${role} · ${champ.tier}</span>
+                </div>
+                <div class="pick-sub-row">
+                  <span>${champ.archetypes.slice(0, 2).join(' · ').replace(/_/g, ' ')}</span>
+                  <span class="dmg-mini" title="AD ${adW}% / AP ${apW}% / True ${trW}%">
+                    <i class="dmg-ad" style="width:${adW}%"></i>
+                    <i class="dmg-ap" style="width:${apW}%"></i>
+                    <i class="dmg-true" style="width:${trW}%"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="pick-slot ${isActive ? 'active-turn' : ''}">
+            <div class="champ-crest empty">${role}</div>
+            <div class="pick-meta">
+              <div class="pick-top-row">
+                <span class="pick-placeholder">${isActive ? 'Selecting Pick...' : Engine.ROLE_LABELS[role]}</span>
+                <span class="role-pill">${role}</span>
+              </div>
+              <div class="pick-sub-row">
+                <span>${isActive ? 'Choose from AI Coach or Grid' : 'Open Role Slot'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const ev = Engine.evaluateDraft(seriesState);
+      const rec = Engine.recommendNextActions(seriesState, { topK: 3 });
+
+      // 1. Header Series Score & Game Tabs
+      $('seriesScorePill').innerHTML = `
+        <span class="b">C9 ${ev.seriesScore.blue}</span>
+        <span class="sep">-</span>
+        <span class="r">${ev.seriesScore.red} RIVAL</span>
+      `;
+
+      $('gameTabs').innerHTML = seriesState.games
+        .map((g, idx) => {
+          const active = idx === seriesState.currentGameIndex ? 'active' : '';
+          const dot = g.winner ? `<i class="win-dot ${g.winner}"></i>` : '';
+          return `<button class="game-tab ${active}" data-game-idx="${idx}">G${g.gameNumber}${dot}</button>`;
+        })
+        .join('');
+
+      document.querySelectorAll('.game-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          seriesState.currentGameIndex = Number(btn.dataset.gameIdx);
+          renderAll();
+        });
+      });
+
+      // 2. Fearless Lockout Strip
+      const lockedEntries = ev.fearlessSummary.lockedEntries;
+      $('fearlessCountBadge').textContent = `🔒 FEARLESS LOCKED: ${ev.fearlessSummary.lockedCount} / ${ev.fearlessSummary.totalPool}`;
+
+      if (!lockedEntries.length) {
+        $('lockedChips').innerHTML = `<span style="font-size:10.5px; color:var(--text-2);">Game 1: All 48 meta champions unlocked — every champion picked becomes permanently locked for Games 2–5.</span>`;
+      } else {
+        $('lockedChips').innerHTML = lockedEntries
+          .map((e) => {
+            const c = Engine.getChampion(e.championId);
+            return `<span class="locked-chip" title="Locked in Game ${e.lockedInGame} (${e.pickedBySide.toUpperCase()} ${e.pickedByRole})"><b class="g-tag">G${e.lockedInGame}</b>${c?.name || e.championId}</span>`;
+          })
+          .join('');
+      }
+
+      // Role Pinch Depth Pills
+      $('pinchPills').innerHTML = Engine.ROLES.map((r) => {
+        const d = ev.fearlessSummary.roleDepth[r];
+        const tag = d.severity === 'CRITICAL' ? '⚠ ' : d.severity === 'HIGH' ? '! ' : '';
+        return `
+          <button class="role-depth-pill ${d.severity}" data-filter-role="${r}" title="${d.label}: ${d.availablePriorityCount} S/S+ left (${d.availablePrimaryCount} primary) — ${d.severity}">
+            ${tag}${r}: ${d.availablePriorityCount}S
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.role-depth-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRoleFilter = btn.dataset.filterRole;
+          renderPoolOnly(ev, rec);
+        });
+      });
+
+      // 3. Blue & Red Draft Boards
+      $('blueCompTags').innerHTML = ev.blueCompTags.slice(0, 2).map((t) => `<span class="mini-tag">${t}</span>`).join('');
+      $('redCompTags').innerHTML = ev.redCompTags.slice(0, 2).map((t) => `<span class="mini-tag">${t}</span>`).join('');
+
+      renderSideBans('blueBansRow', ev.blueBans, 'blue', ev.turn);
+      renderSideBans('redBansRow', ev.redBans, 'red', ev.turn);
+      renderSidePicks('bluePicksCol', ev.bluePicks, 'blue', ev.turn);
+      renderSidePicks('redPicksCol', ev.redPicks, 'red', ev.turn);
+
+      // 4. Center Win Probability Gauge
+      $('blueWinPct').textContent = `${ev.blueWinProb.toFixed(1)}%`;
+      $('redWinPct').textContent = `${ev.redWinProb.toFixed(1)}%`;
+      $('winProbBar').style.width = `${ev.blueWinProb}%`;
+
+      const tb = $('turnBanner');
+      if (ev.turn.isComplete) {
+        tb.className = 'turn-banner done';
+        tb.textContent = `GAME ${ev.gameNumber} DRAFT COMPLETE · LOCK & ADVANCE`;
+      } else {
+        tb.className = `turn-banner ${ev.turn.side}`;
+        tb.textContent = `TURN ${ev.turn.stepIndex + 1}/20 · ${ev.turn.label.toUpperCase()}`;
+      }
+
+      const b = ev.winProbBreakdown;
+      const factorItems = [
+        { label: 'Meta', val: b.metaStrengthDelta },
+        { label: 'Synergy', val: b.synergyDelta },
+        { label: 'Counters', val: b.counterDelta },
+        { label: 'Dmg Mix', val: b.damageMixDelta },
+        { label: 'Obj Tempo', val: b.objectiveTempoDelta },
+        { label: 'Fearless Pinch', val: b.fearlessPinchDelta }
+      ];
+      $('winProbFactors').innerHTML = factorItems
+        .map((f) => {
+          const cls = f.val > 0.1 ? 'pos' : f.val < -0.1 ? 'neg' : '';
+          return `<span class="factor-chip ${cls}">${f.label}: ${fmtDelta(f.val)}</span>`;
+        })
+        .join('');
+
+      // 5. 5-Axis Radar SVG & Bars
+      $('radarSvgWrap').innerHTML = renderRadarSvg(ev.blueRadar, ev.redRadar);
+      const axisRows = [
+        ['Early', 'earlyTempo'],
+        ['Fight', 'teamfight'],
+        ['Scale', 'scaling'],
+        ['Dmg Mix', 'damageBalance'],
+        ['Obj', 'objectiveControl']
+      ];
+      $('radarStats').innerHTML = axisRows
+        .map(([label, key]) => {
+          const bv = ev.blueRadar[key];
+          const rv = ev.redRadar[key];
+          const pct = Math.round((bv / Math.max(1, bv + rv)) * 100);
+          return `
+            <div class="radar-row">
+              <span class="ax">${label}</span>
+              <span class="bv">${bv}</span>
+              <div class="dual-bar"><i class="b" style="width:${pct}%"></i><i class="r" style="width:${100 - pct}%"></i></div>
+              <span class="rv">${rv}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      $('damageSummary').innerHTML = `
+        <div class="dmg-line">
+          <span style="color:var(--c9-bright); font-weight:800; width:28px; flex-shrink:0;">C9</span>
+          <div class="dmg-bar-full" title="C9: ${ev.blueDamage.adPct}% AD / ${ev.blueDamage.apPct}% AP / ${ev.blueDamage.truePct}% True">
+            <i class="dmg-ad" style="width:${ev.blueDamage.adPct}%"></i>
+            <i class="dmg-ap" style="width:${ev.blueDamage.apPct}%"></i>
+            <i class="dmg-true" style="width:${ev.blueDamage.truePct}%"></i>
+          </div>
+          <span style="font-family:var(--font-mono); color:var(--text-1); font-size:9px; white-space:nowrap; flex-shrink:0;">${ev.blueDamage.adPct}AD/${ev.blueDamage.apPct}AP · ${ev.blueDamage.verdict.split(' ')[0]}</span>
+        </div>
+        <div class="dmg-line">
+          <span style="color:var(--red-bright); font-weight:800; width:28px; flex-shrink:0;">RED</span>
+          <div class="dmg-bar-full" title="Red: ${ev.redDamage.adPct}% AD / ${ev.redDamage.apPct}% AP / ${ev.redDamage.truePct}% True">
+            <i class="dmg-ad" style="width:${ev.redDamage.adPct}%"></i>
+            <i class="dmg-ap" style="width:${ev.redDamage.apPct}%"></i>
+            <i class="dmg-true" style="width:${ev.redDamage.truePct}%"></i>
+          </div>
+          <span style="font-family:var(--font-mono); color:var(--text-1); font-size:9px; white-space:nowrap; flex-shrink:0;">${ev.redDamage.adPct}AD/${ev.redDamage.apPct}AP · ${ev.redDamage.verdict.split(' ')[0]}</span>
+        </div>
+      `;
+
+      // 6. Jungle & Objective Tempo
+      const jt = ev.jungleTempo;
+      $('jungleMatchupTag').textContent = `JGL: ${jt.blueJungleName} vs ${jt.redJungleName}`;
+
+      const tempoPhases = [
+        { name: 'Voidgrubs & Herald', data: jt.earlyGrubs },
+        { name: 'Atakhan & 3rd Drake', data: jt.midAtakhan },
+        { name: 'Baron & Elder Scale', data: jt.lateBaron }
+      ];
+      $('tempoList').innerHTML = tempoPhases
+        .map(({ name, data }) => {
+          const pct = Math.round((data.blue / Math.max(1, data.blue + data.red)) * 100);
+          return `
+            <div class="tempo-item">
+              <div class="tempo-top">
+                <span>${name} <span class="tempo-win">${data.window}</span></span>
+                <span class="edge-pill ${data.leader}">${data.blue} vs ${data.red} · ${data.leader}</span>
+              </div>
+              <div class="dual-bar"><i class="b" style="width:${pct}%"></i><i class="r" style="width:${100 - pct}%"></i></div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Live Synergy / Counter / Pinch Callouts (top 3 most relevant)
+      const feedLines = [];
+      if (ev.fearlessSummary.pinchAlerts.length) {
+        feedLines.push({ cls: 'gold', text: `⚠ ${ev.fearlessSummary.pinchAlerts[0].message}` });
+      }
+      if (ev.synergyLinks.blue.length) {
+        const s = ev.synergyLinks.blue[0];
+        feedLines.push({ cls: '', text: `⚡ C9 Combo: ${s.names} (+${s.score}) — ${s.reason}` });
+      }
+      if (ev.counterMatchups.length) {
+        const m = ev.counterMatchups[0];
+        feedLines.push({
+          cls: m.favoredSide === 'red' ? 'red' : '',
+          text: `⚔ Counter: ${m.winnerName} > ${m.loserName} (+${m.delta}) — ${m.reason}`
+        });
+      }
+      if (!feedLines.length) {
+        feedLines.push({ cls: '', text: 'Draft champions to compute real-time combos, counters, and Voidgrubs prio.' });
+      }
+      $('synergyFeed').innerHTML = feedLines
+        .slice(0, 3)
+        .map((l) => `<div class="syn-item ${l.cls}" title="${l.text}">${l.text}</div>`)
+        .join('');
+
+      // 7. Top-3 AI Recommendations
+      if (rec.isComplete) {
+        $('recHeaderTitle').textContent = `✅ GAME ${ev.gameNumber} COMPLETE — READY FOR NEXT FEARLESS GAME`;
+        $('recGrid').innerHTML = `
+          <div class="rec-box rank-1" style="grid-column: 1 / -1; flex-direction:row; align-items:center;">
+            <div>
+              <div class="rec-name" style="color:var(--emerald);">Game ${ev.gameNumber} Full 10-Champion Draft Locked (${ev.blueWinProb.toFixed(1)}% C9 vs ${ev.redWinProb.toFixed(1)}% Rival)</div>
+              <div class="rec-reason" style="margin-top:3px;">Click "Lock & Next Game" to lock all 10 champions from Game ${ev.gameNumber} into the 2026 Hard Fearless Pool (${ev.fearlessSummary.lockedCount + 10}/48 locked) or open the Pro Coach Scouting Brief.</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button class="btn btn-primary" id="btnCompleteAdvance">Lock Game ${ev.gameNumber} → Game ${Math.min(5, ev.gameNumber + 1)}</button>
+              <button class="btn" id="btnCompleteBrief">📋 Open Brief</button>
+            </div>
+          </div>
+        `;
+        $('btnCompleteAdvance')?.addEventListener('click', handleAdvanceNextGame);
+        $('btnCompleteBrief')?.addEventListener('click', openBriefModal);
+      } else {
+        const sideLabel = rec.side === 'blue' ? 'CLOUD9 (BLUE)' : 'RIVAL (RED)';
+        $('recHeaderTitle').textContent = `🤖 AI COACH TOP-3 ${rec.action.toUpperCase()}S — ${sideLabel} (${rec.turnLabel.toUpperCase()})`;
+        $('recGrid').innerHTML = rec.recommendations
+          .map((item) => {
+            const champ = Engine.getChampion(item.championId);
+            const isPinch = item.action === 'ban' && item.fearlessPinchValue >= 2.0;
+            const boxCls = item.rank === 1 ? (isPinch ? 'rank-1 pinch-ban' : 'rank-1') : isPinch ? 'pinch-ban' : '';
+            const btnCls = item.action === 'ban' ? 'ban-btn' : 'pick-btn';
+            const verb = item.action === 'ban' ? 'BAN' : 'DRAFT';
+            return `
+              <div class="rec-box ${boxCls}">
+                <div>
+                  <div class="rec-top">
+                    <div class="rec-champ">
+                      <span class="rec-rank">#${item.rank}</span>
+                      <span class="rec-name">${champ.name}</span>
+                    </div>
+                    <span class="role-pill">${item.role} · ${item.tier}</span>
+                  </div>
+                  <div class="rec-tags" style="margin-top:4px;">
+                    ${item.tags
+                      .slice(0, 2)
+                      .map((t) => {
+                        const tCls = t.includes('PINCH') || t.includes('Fearless') ? 'pinch' : t.includes('Fixes') || t.includes('Synergy') ? 'emerald' : '';
+                        return `<span class="rec-tag ${tCls}">${t}</span>`;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+                <div class="rec-reason" title="${item.rationale}">${item.rationale}</div>
+                <button class="btn rec-action-btn ${btnCls}" data-rec-champ="${item.championId}">
+                  ${verb} ${champ.name}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        document.querySelectorAll('[data-rec-champ]').forEach((btn) => {
+          btn.addEventListener('click', () => handleChampionClick(btn.dataset.recChamp));
+        });
+      }
+
+      // 8. Champion Pool Grid
+      renderPoolOnly(ev, rec);
+    }
+
+    function renderPoolOnly(ev, rec) {
+      const filters = ['ALL', ...Engine.ROLES];
+      $('roleFilters').innerHTML = filters
+        .map((r) => {
+          const count = r === 'ALL' ? Engine.CHAMPIONS.length : Engine.CHAMPIONS.filter((c) => c.roles.includes(r)).length;
+          return `<button class="role-btn ${activeRoleFilter === r ? 'active' : ''}" data-role-filter="${r}">${r} (${count})</button>`;
+        })
+        .join('');
+
+      document.querySelectorAll('[data-role-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRoleFilter = btn.dataset.roleFilter;
+          renderPoolOnly(ev, rec);
+        });
+      });
+
+      const lockedMap = Engine.getFearlessLockedMap(seriesState);
+      const bluePicked = new Set(ev.bluePicks.map((p) => p.championId));
+      const redPicked = new Set(ev.redPicks.map((p) => p.championId));
+      const banned = new Set([...ev.blueBans, ...ev.redBans]);
+      const recIds = new Set((rec.recommendations || []).map((r) => r.championId));
+
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = Engine.CHAMPIONS.filter((c) => {
+        if (activeRoleFilter !== 'ALL' && !c.roles.includes(activeRoleFilter)) return false;
+        if (q) {
+          const hay = `${c.name} ${c.id} ${c.primaryRole} ${c.roles.join(' ')} ${c.archetypes.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (availableOnly) {
+          if (lockedMap.has(c.id) || bluePicked.has(c.id) || redPicked.has(c.id) || banned.has(c.id)) return false;
+        }
+        return true;
+      });
+
+      $('champGrid').innerHTML = filtered
+        .map((c) => {
+          const lockInfo = lockedMap.get(c.id);
+          const isBlue = bluePicked.has(c.id);
+          const isRed = redPicked.has(c.id);
+          const isBanned = banned.has(c.id);
+          const isRec = recIds.has(c.id);
+          const disabled = Boolean(lockInfo || isBlue || isRed || isBanned || ev.turn.isComplete);
+
+          let stateCls = '';
+          let stamp = '';
+          let title = `${c.name} (${c.roles.join('/')}) — Tier ${c.tier}, ${c.baseWinRate}% WR`;
+
+          if (lockInfo) {
+            stateCls = 'disabled state-locked';
+            stamp = `<span class="status-stamp locked">LOCKED G${lockInfo.lockedInGame}</span>`;
+            title = `${c.name} — FEARLESS LOCKED (picked in Game ${lockInfo.lockedInGame} by ${lockInfo.pickedBySide.toUpperCase()})`;
+          } else if (isBanned) {
+            stateCls = 'disabled state-banned';
+            stamp = `<span class="status-stamp banned">BANNED</span>`;
+          } else if (isBlue) {
+            stateCls = 'disabled state-picked-blue';
+            stamp = `<span class="status-stamp picked-blue">C9</span>`;
+          } else if (isRed) {
+            stateCls = 'disabled state-picked-red';
+            stamp = `<span class="status-stamp picked-red">RED</span>`;
+          } else if (isRec) {
+            stateCls = 'recommended';
+            stamp = `<span class="status-stamp ai-star">AI TOP</span>`;
+          }
+
+          return `
+            <button class="champ-tile ${stateCls}" data-champ-id="${c.id}" ${disabled ? 'disabled' : ''} title="${title}">
+              ${stamp}
+              <div class="tile-crest" style="background:linear-gradient(135deg, ${c.accent}, #0B1325);">${c.monogram}</div>
+              <div class="tile-info">
+                <div class="tile-name">${c.name}</div>
+                <div class="tile-sub">
+                  <span>${c.roles.join('/')}</span>
+                  <span class="tier-chip ${c.tier === 'S+' ? 'sp' : ''}">${c.tier}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.champ-tile:not([disabled])').forEach((btn) => {
+        btn.addEventListener('click', () => handleChampionClick(btn.dataset.champId));
+      });
+    }
+
+    function handleChampionClick(championId) {
+      try {
+        const turnBefore = Engine.getCurrentTurn(seriesState.games[seriesState.currentGameIndex]);
+        seriesState = Engine.applyDraftAction(seriesState, championId);
+        const champ = Engine.getChampion(championId);
+        showToast(`${turnBefore.side.toUpperCase()} ${turnBefore.action.toUpperCase()}: ${champ.name}`);
+        renderAll();
+      } catch (err) {
+        showToast(`Blocked: ${err.message}`);
+      }
+    }
+
+    function handleAutoStep() {
+      const rec = Engine.recommendNextActions(seriesState, { topK: 1 });
+      if (rec.isComplete || !rec.recommendations.length) {
+        showToast('Draft is complete — click Lock & Next Game!');
+        return;
+      }
+      handleChampionClick(rec.recommendations[0].championId);
+    }
+
+    function handleAdvanceNextGame() {
+      const ev = Engine.evaluateDraft(seriesState);
+      if (seriesState.currentGameIndex >= 4) {
+        showToast('Already on Bo5 Game 5 (Silver Scrapes)!');
+        return;
+      }
+      const winner = ev.blueWinProb >= 50 ? 'blue' : 'red';
+      const prevGame = seriesState.currentGameIndex + 1;
+      seriesState = Engine.advanceToNextGame(seriesState, winner);
+      const nextEval = Engine.evaluateDraft(seriesState);
+      showToast(
+        `Game ${prevGame} locked (${winner === 'blue' ? 'Cloud9' : 'Rival'} Win) — ${nextEval.fearlessSummary.lockedCount}/48 champions now Fearless Locked!`
+      );
+      renderAll();
+    }
+
+    function renderBriefBody() {
+      const body = $('briefModalBody');
+      if (briefTab === 'markdown') {
+        const md = Engine.exportScoutingBriefMarkdown(seriesState);
+        body.innerHTML = `<pre>${md.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`;
+      } else if (briefTab === 'json') {
+        const js = JSON.stringify(Engine.exportScoutingBriefJson(seriesState), null, 2);
+        body.innerHTML = `<pre>${js.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`;
+      } else {
+        const brief = Engine.exportScoutingBriefJson(seriesState);
+        body.innerHTML = `
+          <div class="brief-grid">
+            <div class="brief-box">
+              <h3>Series &amp; Win Probability</h3>
+              <p><strong>${brief.series.name}</strong> (Game ${brief.series.activeGame}, ${brief.series.fearlessMode.toUpperCase()} Fearless)</p>
+              <p style="margin-top:6px;">
+                <span style="color:var(--c9-bright); font-weight:800;">${brief.series.blueTeam}: ${brief.winProbability.blue.toFixed(1)}%</span>
+                &nbsp;vs&nbsp;
+                <span style="color:var(--red-bright); font-weight:800;">${brief.series.redTeam}: ${brief.winProbability.red.toFixed(1)}%</span>
+              </p>
+              <p style="margin-top:5px; color:var(--gold);">Fearless Locked: ${brief.fearlessPool.lockedCount} / ${Engine.CHAMPIONS.length} champions</p>
+            </div>
+            <div class="brief-box">
+              <h3>Fearless Role Pinch Alerts</h3>
+              <ul>
+                ${
+                  brief.fearlessPool.pinchAlerts.length
+                    ? brief.fearlessPool.pinchAlerts.map((a) => `<li><strong>[${a.severity}]</strong> ${a.message}</li>`).join('')
+                    : '<li>Healthy champion depth across all 5 roles.</li>'
+                }
+              </ul>
+            </div>
+            <div class="brief-box">
+              <h3>Jungle &amp; Objective Tempo Gameplan</h3>
+              <ul>
+                ${brief.jungleObjectiveTempo.gameplan.map((g) => `<li>${g}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="brief-box">
+              <h3>Top-3 AI Coach Actions (${brief.nextTurnRecommendations.isComplete ? 'Complete' : brief.nextTurnRecommendations.turnLabel})</h3>
+              <ul>
+                ${
+                  brief.nextTurnRecommendations.recommendations.length
+                    ? brief.nextTurnRecommendations.recommendations
+                        .map((r) => `<li><strong>#${r.rank} ${r.action.toUpperCase()} ${r.championName} (${r.role})</strong> — ${r.rationale}</li>`)
+                        .join('')
+                    : '<li>Draft complete. Advance to next Bo5 game to carry over Fearless lockouts.</li>'
+                }
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function openBriefModal() {
+      $('briefModal').classList.add('open');
+      renderBriefBody();
+    }
+
+    function closeBriefModal() {
+      $('briefModal').classList.remove('open');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Wire static controls
+    $('btnPresetG3').addEventListener('click', () => {
+      seriesState = Engine.createPresetSeries('game3_fearless_pinch');
+      showToast('Loaded Bo5 Game 3 Fearless Pinch Scenario (20 champions locked!)');
+      renderAll();
+    });
+
+    $('btnPresetG4').addEventListener('click', () => {
+      seriesState = Engine.createPresetSeries('game4_match_point');
+      showToast('Loaded Bo5 Game 4 Match Point (30 champions locked!)');
+      renderAll();
+    });
+
+    $('btnReset').addEventListener('click', () => {
+      seriesState = Engine.createPresetSeries('game1_fresh');
+      showToast('Reset to fresh Bo5 Game 1');
+      renderAll();
+    });
+
+    $('btnUndo').addEventListener('click', () => {
+      seriesState = Engine.undoLastAction(seriesState);
+      showToast('Undid last draft action');
+      renderAll();
+    });
+
+    $('btnAutoStep').addEventListener('click', handleAutoStep);
+    $('btnNextGame').addEventListener('click', handleAdvanceNextGame);
+    $('btnBrief').addEventListener('click', openBriefModal);
+    $('btnCloseBrief').addEventListener('click', closeBriefModal);
+
+    $('briefModal').addEventListener('click', (e) => {
+      if (e.target === $('briefModal')) closeBriefModal();
+    });
+
+    document.querySelectorAll('[data-brief-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        briefTab = btn.dataset.briefTab;
+        document.querySelectorAll('[data-brief-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderBriefBody();
+      });
+    });
+
+    $('btnCopyBrief').addEventListener('click', async () => {
+      const text =
+        briefTab === 'json'
+          ? JSON.stringify(Engine.exportScoutingBriefJson(seriesState), null, 2)
+          : Engine.exportScoutingBriefMarkdown(seriesState);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${briefTab === 'json' ? 'JSON' : 'Markdown'} Scouting Brief!`);
+      } catch {
+        showToast('Clipboard blocked — use Download .md / .json');
+      }
+    });
+
+    $('btnDownloadMd').addEventListener('click', () => {
+      downloadFile(`c9-fearless-game${seriesState.currentGameIndex + 1}-brief.md`, Engine.exportScoutingBriefMarkdown(seriesState), 'text/markdown');
+    });
+
+    $('btnDownloadJson').addEventListener('click', () => {
+      downloadFile(
+        `c9-fearless-game${seriesState.currentGameIndex + 1}-brief.json`,
+        JSON.stringify(Engine.exportScoutingBriefJson(seriesState), null, 2),
+        'application/json'
+      );
+    });
+
+    $('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    $('chkAvailOnly').addEventListener('change', (e) => {
+      availableOnly = e.target.checked;
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

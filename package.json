@@ -1,0 +1,28 @@
+{
+  "name": "c9-fearless-draft-coach",
+  "version": "1.0.0",
+  "description": "Cloud9 x JetBrains Hackathon 2026 — Bo5 2026 Hard Fearless Draft AI Coach, Synergy & Counter Win-Probability Engine, Jungle/Objective Tempo Radar, and Scouting Brief Studio.",
+  "type": "module",
+  "main": "src/draft_engine.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/draft_engine.test.mjs",
+    "build:pages": "node scripts/build_pages.mjs",
+    "verify": "npm test && npm run build:pages"
+  },
+  "keywords": [
+    "cloud9",
+    "jetbrains",
+    "hackathon",
+    "league-of-legends",
+    "fearless-draft",
+    "esports-ai",
+    "draft-coach",
+    "scouting"
+  ],
+  "author": "leonx <839962484@qq.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
